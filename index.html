@@ -346,7 +346,7 @@ function mine(){renderRail('mine');const D=ME.load();const cont=meRows('cont'),r
  <section class="block" style="border-top:1px solid var(--line);padding-top:14px"><p class="muted" style="font-size:13px"><a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a> &nbsp; <a href="data-deletion.html">Delete my data</a> &nbsp; <a href="#" id="delmine">Delete my saved data</a></p></section>`}
 function renderRail(active){
  const a=(h,k,n)=>`<a href="#${h}" class="${active===k?'on':''}">${n}</a>`;
- rail.innerHTML=a('home','home','Start here')+a('topics','topics','Themes')+`<span class="rsep"></span>`+CATS.map(([k,n])=>a(k,k,n)).join('')+`<span class="rsep"></span>`+a('years','years','By year')+a('who','who','About the Shaykh')+a('tz','tz','Tazkiyah Halaqah')+a('mine','mine','My study');
+ rail.innerHTML=a('home','home','Start here')+a('topics','topics','Themes')+`<span class="rsep"></span>`+CATS.map(([k,n])=>a(k,k,n)).join('')+`<span class="rsep"></span>`+a('years','years','By year')+a('tz','tz','Tazkiyah Halaqah')+a('mine','mine','My study');
 }
 // ---------- years
 function years(){
@@ -373,6 +373,7 @@ function home(){
 }
 function rowHtml(c){const title=(c.s?(c.lab||c.dt||c.t):(c.dt||c.t));const showSub=c.s&&!title.toLowerCase().startsWith(c.s.toLowerCase())&&!location.hash.startsWith('#s-');return `<a class="row" href="#v-${c.id}"><span class="t ${isAr(title)?'ar':''}">${esc(title)}</span><span class="m">${fmtD(c.d)}</span>${showSub?`<span class="s">${esc(c.s)}</span>`:''}</a>`}
 // ---------- category
+const yspan=arr=>{const ys=arr.map(x=>x.y).filter(Boolean);if(!ys.length)return '';const a=Math.min(...ys),b=Math.max(...ys);return a===b?String(a):a+'–'+b};
 function category(k){
  renderRail(k);
  const [,name,desc]=CATS.find(x=>x[0]===k);
@@ -380,7 +381,7 @@ function category(k){
  const groups={};const standalone=[];
  for(const c of items){if(c.s)(groups[c.s]=groups[c.s]||[]).push(c);else standalone.push(c)}
  const newest=arr=>Math.min(...arr.map(x=>x.i));
- const card=([s,arr])=>{const sn=(s.includes('Surat ')&&arr.find(x=>x.sn)?.sn)||0;return `<a class="series" href="#s-${slug(s)}"><span>${esc(s.replace(/^(Tafseer|Arabic Tafsir): Surat /,'').replace(k==='ramadan'?/^Ramadan 20\d\d: | \(20\d\d\)$/:/ \(20\d\d(–20\d\d)?\)$/,''))}</span>${sn?`<span class="ar">${SAR[sn]}</span>`:''}</a>`};
+ const card=([s,arr])=>{const sn=(s.includes('Surat ')&&arr.find(x=>x.sn)?.sn)||0;return `<a class="series" href="#s-${slug(s)}"><span>${esc(s.replace(/^(Tafseer|Arabic Tafsir): Surat /,'').replace(k==='ramadan'?/^Ramadan 20\d\d: | \(20\d\d\)$/:/ \(20\d\d(–20\d\d)?\)$/,''))}</span><span class="n">${yspan(arr)}${sn?` <span class="ar">${SAR[sn]}</span>`:''}</span></a>`};
  const sec=(title,list)=>list.length?`${title?`<h3>${title}</h3>`:''}<div class="serieslist">${list.map(card).join('')}</div>`:'';
  let order=Object.entries(groups),body='';
  if(k==='tafseer'){
@@ -393,7 +394,8 @@ function category(k){
  }else{
   order.sort((a,b)=>newest(a[1])-newest(b[1]));
   if(k==='khaterah'||k==='khutbah'||k==='series'){const yOf=arr=>Math.max(...arr.map(x=>x.y||0));const ys=[...new Set(order.map(([,a])=>yOf(a)))].sort().reverse();body=ys.map(y=>sec(String(y||''),order.filter(([,a])=>yOf(a)===y))).join('')}
-  else body=sec('',order);
+  else if(k==='seerah'){body=order.sort((a,b)=>Math.min(...a[1].map(x=>x.y||9999))-Math.min(...b[1].map(x=>x.y||9999))).map(([s,arr],i)=>{const ys=[...new Set(arr.map(x=>x.y).filter(Boolean))].sort();return `<h3>${['First run','Second run','Third run'][i]||'Run '+(i+1)} · ${yspan(arr)}</h3><div class="serieslist"><a class="series" href="#s-${slug(s)}"><span>All episodes</span><span class="n">${arr.length}</span></a>${ys.map(y=>`<a class="series" href="#s-${slug(s)}~${y}"><span>${y}</span><span class="n">${arr.filter(x=>x.y===y).length}</span></a>`).join('')}</div>`}).join('')}
+ else body=sec('',order);
  }
  main.innerHTML=`<section class="block"><h2>${name}</h2><p class="lede">${desc}</p>${body}
   ${standalone.length?`<h3>Single talks</h3><div class="list">${standalone.map(rowHtml).join('')}</div>`:''}
@@ -401,15 +403,16 @@ function category(k){
 }
 // ---------- series
 function series(k){
+ const [kb,yf]=k.split('~');k=kb;
  const g=seriesIndex[k];if(!g){main.innerHTML='<div class="empty">No such series.</div>';return}
  renderRail(g.cat);
- const items=[...g.items];
+ let items=[...g.items];if(yf)items=items.filter(x=>String(x.y)===yf);
  const hasEp=items.filter(x=>x.ep!=null).length>items.length/2;
  if(hasEp)items.sort((a,b)=>(a.ep??1e9)-(b.ep??1e9)||b.i-a.i);else items.sort((a,b)=>b.i-a.i);
  const _ser=g.name;
  const hours=Math.round(items.reduce((s,x)=>s+(x.d||0),0)/3600*10)/10;
  const sn=items.find(x=>x.sn)?.sn,sar=items.find(x=>x.sar)?.sar;
- main.innerHTML=`<section class="block"><div class="eyebrow">${CATS.find(x=>x[0]===g.cat)[1]}</div>${sn||sar?`<div class="surah-head"><span class="ar">سورة ${sn?SAR[sn]:esc(sar)}</span>${sn?`<span class="sub">${STR[sn]} · ${sn}</span>`:''}</div>`:''}<h2 class="${isAr(g.name)?'ar':''}">${esc(g.name)}</h2><div class="list numbered">${items.map(rowHtml).join('')}</div></section>`;
+ main.innerHTML=`<section class="block"><div class="eyebrow"><a href="#${g.cat}">${CATS.find(x=>x[0]===g.cat)[1]}</a> · ${yf?`<a href="#s-${k}">${yspan(g.items)}</a> · ${yf}`:yspan(g.items)}</div>${sn||sar?`<div class="surah-head"><span class="ar">سورة ${sn?SAR[sn]:esc(sar)}</span>${sn?`<span class="sub">${STR[sn]} · ${sn}</span>`:''}</div>`:''}<h2 class="${isAr(g.name)?'ar':''}">${esc(g.name)}</h2>${g.cat==='seerah'&&!yf&&new Set(items.map(x=>x.y)).size>1?[...new Set(items.map(x=>x.y))].map(y=>`<h3><a href="#s-${k}~${y}">${y||''}</a></h3><div class="list numbered">${items.filter(x=>x.y===y).map(rowHtml).join('')}</div>`).join(''):`<div class="list numbered">${items.map(rowHtml).join('')}</div>`}</section>`;
 }
 // ---------- video
 async function video(id,t0){
@@ -634,7 +637,7 @@ function route(){
  if(h==='tz'||h.startsWith('tz-'))return tzRoute(h);
  if(h==='years')return years();
  if(/^y-\d{4}$/.test(h))return year(+h.slice(2));
- if(h==='who')return who();
+ if(h==='who')return home();
  if(h==='topics')return topics();
  if(h.startsWith('t-'))return topic(h.slice(2));
  if(h==='search'){if(lastQuery)return search(lastQuery);return home()}
