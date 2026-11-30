@@ -124,7 +124,6 @@ struct RootView: View {
         await step("06-themes", wait: 5) { tab = .themes; themesPath = NavigationPath() }
         await step("07-topic", wait: 4) { themesPath.append(Route.theme("humility")) }
         await step("08-search", wait: 8) { Tour.pendingSearch = "patience"; tab = .search }
-        await step("09-who", wait: 5) { tab = .browse; browsePath = NavigationPath(); browsePath.append(Route.who) }
         await step("10-halaqah", wait: 4) { browsePath = NavigationPath(); browsePath.append(Route.halaqahLessons) }
         await step("11-halaqah-lesson", wait: 3) { browsePath.append(Route.halaqahLesson(2)) }
         await step("12-mine") { tab = .mine; minePath = NavigationPath() }

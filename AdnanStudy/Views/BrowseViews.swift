@@ -68,7 +68,6 @@ struct BrowseView: View {
             }
             Section {
                 NavigationLink(value: Route.years) { Label("By year", systemImage: "calendar") }
-                NavigationLink(value: Route.who) { Label("About the Shaykh", systemImage: "person.text.rectangle") }
                 NavigationLink(value: Route.halaqah) { Label("Tazkiyah Halaqah", systemImage: "headphones") }
             }
         }
@@ -105,9 +104,8 @@ struct CategoryView: View {
                                 Spacer()
                                 if let s = g.surah, g.name.contains("Surat ") {
                                     Text(Quran.arabic(s)).font(.arabic(17)).foregroundStyle(.secondary)
-                                } else {
-                                    Text("\(g.items.count)").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                                 }
+                                Text(g.yearSpan).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -145,6 +143,12 @@ struct CategoryView: View {
                 Block(title: y == "0" ? "Other" : "Ramadan \(y)",
                       groups: groups.filter { yr($0.name) == y }.sorted { $0.name < $1.name })
             }
+        case "seerah":
+            let runs = groups.sorted { ($0.years.first ?? 9999) < ($1.years.first ?? 9999) }
+            let names = ["First run", "Second run", "Third run"]
+            return runs.enumerated().map { i, g in
+                Block(title: "\(i < names.count ? names[i] : "Run \(i + 1)") · \(g.yearSpan)", groups: [g])
+            }
         case "khaterah", "khutbah", "series":
             let sorted = groups.sorted { $0.newest < $1.newest }
             let years = Array(Set(sorted.map(\.latestYear))).sorted(by: >)
@@ -171,18 +175,24 @@ struct SeriesView: View {
                         }
                         Text(Category.named(g.category)?.name ?? "").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
                         Text(g.name).font(Fmt.isArabic(g.name) ? .arabic(22) : .title3.weight(.bold))
-                        Text("\(g.items.count) lectures · \(g.hours.formatted()) hours").font(.footnote).foregroundStyle(.secondary)
+                        Text(g.yearSpan).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                Section {
-                    ForEach(Array(g.ordered.enumerated()), id: \.element.id) { pair in
-                        let l = pair.element
-                        NavigationLink(value: Route.lecture(l.id, 0)) {
-                            HStack(alignment: .top, spacing: 10) {
-                                Text("\(l.ep ?? (pair.offset + 1))").font(.footnote.monospacedDigit()).foregroundStyle(.secondary).frame(minWidth: 24, alignment: .trailing)
-                                LectureRow(lecture: l, showSeries: false, progress: store.progress(l.id))
+                let ordered = Array(g.ordered.enumerated())
+                let byYear = g.category == "seerah" && g.years.count > 1
+                ForEach(byYear ? g.years : [0], id: \.self) { y in
+                    Section {
+                        ForEach(ordered.filter { !byYear || $0.element.y == y }, id: \.element.id) { pair in
+                            let l = pair.element
+                            NavigationLink(value: Route.lecture(l.id, 0)) {
+                                HStack(alignment: .top, spacing: 10) {
+                                    Text("\(l.ep ?? (pair.offset + 1))").font(.footnote.monospacedDigit()).foregroundStyle(.secondary).frame(minWidth: 24, alignment: .trailing)
+                                    LectureRow(lecture: l, showSeries: false, progress: store.progress(l.id))
+                                }
                             }
                         }
+                    } header: {
+                        if byYear { Text(String(y)) }
                     }
                 }
             }

@@ -42,6 +42,11 @@ struct SeriesGroup: Identifiable, Hashable {
     var surah: Int? { items.first(where: { $0.sn != nil })?.sn }
     var newest: Int { items.map(\.i).min() ?? 0 }
     var latestYear: Int { items.compactMap(\.y).max() ?? 0 }
+    var years: [Int] { Array(Set(items.compactMap(\.y))).sorted() }
+    var yearSpan: String {
+        guard let a = years.first, let b = years.last else { return "" }
+        return a == b ? String(a) : "\(a)–\(b)"
+    }
     var hours: Double { (Double(items.compactMap(\.d).reduce(0, +)) / 360).rounded() / 10 }
 
     /// Short card label, same trimming as the site.
