@@ -251,9 +251,12 @@ details.sec summary{font-size:18px}
 .tabbar{display:none}
 @media (max-width:860px){
  html{-webkit-text-size-adjust:100%}
+ input,textarea,select{font-size:16px!important}
  body{-webkit-tap-highlight-color:transparent;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  .top{padding-block:10px;gap:8px 10px}
  .top h1{order:1;font-size:18px}
+ .top h1 small{display:none}
+ .top .search input{padding:7px 12px}
  .top .acct{order:2;margin-left:auto;padding:6px 10px}
  .top .search{order:3;flex:1 1 100%}
  .top .search button{display:none}
@@ -268,6 +271,13 @@ details.sec summary{font-size:18px}
  .fb-btn{bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:9px;font-size:0;gap:0}
  .fb-btn svg{width:18px;height:18px}
  .fb-panel{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+ /* in a browser tab, Safari's own toolbar sits at the bottom, so the tabs move into the header */
+ .top .tabbar{position:static;order:4;flex:1 1 100%;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0;padding:2px 0 0;margin:0 -4px}
+ .top .tabbar svg{width:21px;height:21px}
+ .top .tabbar a{font-size:10.5px}
+ html.inbrowser body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ html.inbrowser .fb-btn{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ html.inbrowser .fb-panel{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
  .browse a.series{padding:14px 14px}
 }
 </style>
@@ -741,6 +751,7 @@ route();
 <a href="#search" data-t="search" id="tabsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Search</a>
 <a href="#mine" data-t="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My study</a>
 </nav>
+<script>(()=>{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!sa){document.documentElement.classList.add('inbrowser');const t=document.getElementById('tabbar'),h=document.querySelector('header.top');if(t&&h)h.appendChild(t)}})();</script>
 <button class="fb-btn" id="fbBtn" type="button" aria-expanded="false" aria-controls="fbPanel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Feedback</button>
 <form class="fb-panel" id="fbPanel" hidden>
 <h3>Send feedback</h3>
