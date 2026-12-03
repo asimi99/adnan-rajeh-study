@@ -97,7 +97,7 @@ function gate(msg){
  ${msg?`<p class="err">${esc(msg)}</p>`:''}
  <button class="btn pri" id="g" style="width:100%;margin-top:14px">Continue with Google</button>
  <form id="pf"><input id="em" type="email" placeholder="Email" autocomplete="email" required><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn" type="submit">Sign in with email</button><div class="err" id="pe"></div></form></div>`;
- document.getElementById('g').onclick=()=>SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+ document.getElementById('g').onclick=()=>{try{localStorage.setItem('goHQ','1')}catch(e){}SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/hq\.html$/,'')}})};
  document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const r=await SB.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});if(r.error)document.getElementById('pe').textContent=r.error.message;else start()};
 }
 
@@ -192,7 +192,7 @@ function goLive(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='HQ · Sh. Adnan Rajeh Study'});
 setInterval(()=>{if(!document.hidden&&app.querySelector('header'))load()},120000);
 
-async function start(){const {data}=await SB.auth.getSession();if(!data.session){gate();return}if(await load())goLive()}
+async function start(){try{localStorage.removeItem('goHQ')}catch(e){}const {data}=await SB.auth.getSession();if(!data.session){gate();return}if(await load())goLive()}
 SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!app.querySelector('header'))start()});
 start();
 })();

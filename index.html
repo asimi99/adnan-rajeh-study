@@ -372,7 +372,8 @@ async function cloudPush(){if(!SB||!USER)return;const D=ME.load();await SB.from(
 async function cloudPull(){if(!SB||!USER)return;const {data}=await SB.from('user_data').select('data').eq('user_id',USER.id).maybeSingle();const D=ME.load(),C=(data&&data.data)||{};
  for(const k of ['prog','notes','tz'])D[k]=mergeMaps(D[k],C[k]||{});try{localStorage.setItem(ME.k,JSON.stringify(D))}catch(e){}await cloudPush();route()}
 function acctUI(){const b=document.getElementById('acct');if(!b)return;b.textContent=USER?(USER.email||'Account').split('@')[0]+' · Sign out':'Sign in'}
-if(SB){SB.auth.getSession().then(({data})=>{USER=data.session?data.session.user:null;acctUI();if(USER)cloudPull()});
+if(SB){SB.auth.onAuthStateChange((e,ses)=>{let go=null;try{go=localStorage.getItem('goHQ')}catch(_){}if(ses&&go){try{localStorage.removeItem('goHQ')}catch(_){}location.replace('hq.html')}});
+ SB.auth.getSession().then(({data})=>{USER=data.session?data.session.user:null;acctUI();if(USER)cloudPull()});
  SB.auth.onAuthStateChange((ev,ses)=>{const was=USER;USER=ses?ses.user:null;acctUI();if(USER&&!was)cloudPull()})}
 document.addEventListener('click',async e=>{
  if(e.target.id==='acct'){if(!SB)return;if(USER){await SB.auth.signOut();try{localStorage.removeItem(ME.k)}catch(x){}ME.d=null;route();return}document.getElementById('authbox').hidden=false;document.getElementById('aemail').focus();return}
