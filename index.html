@@ -230,6 +230,23 @@ a.vref{border-bottom:1px dotted var(--accent);text-decoration:none}
 footer{border-top:0;text-align:center;margin-top:56px;opacity:.8}
 .lec,.verse,.narr div,.outline div,.hit{background:var(--bg)}
 details.sec summary{font-size:18px}
+
+.fb-btn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--accent);font-weight:600;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer}
+.fb-btn:hover{background:var(--accent-soft)}
+.fb-panel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 54px);z-index:41;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px}
+.fb-panel[hidden],.fb-btn[hidden]{display:none}
+.fb-panel h3{margin:0 0 10px;font-size:16px}
+.fb-kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fb-kinds button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font-size:13px}
+.fb-kinds button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.fb-panel textarea,.fb-panel input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);color:var(--fg);font:inherit;font-size:14px;margin-bottom:8px}
+.fb-panel textarea{min-height:110px;resize:vertical}
+.fb-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fb-row .fb-msg{font-size:13px;color:var(--muted)}
+.fb-send{padding:8px 16px;border-radius:8px;border:0;background:var(--accent);color:var(--onaccent);font-weight:600;cursor:pointer}
+.fb-send:disabled{opacity:.5;cursor:default}
+@media print{.fb-btn,.fb-panel{display:none}}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 </style>
 <header class="top">
   <h1><a href="#home">Sh. Adnan Rajeh<small>Study of his teaching</small></a></h1>
@@ -686,4 +703,28 @@ window.addEventListener('resize',setTop);window.addEventListener('hashchange',()
 $('#foot').textContent='Quran translation: Saheeh International';
 route();
 })();
-</script></body></html>
+</script><button class="fb-btn" id="fbBtn" type="button" aria-expanded="false" aria-controls="fbPanel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Feedback</button>
+<form class="fb-panel" id="fbPanel" hidden>
+<h3>Send feedback</h3>
+<div class="fb-kinds" role="group" aria-label="Type"><button type="button" data-k="bug" aria-pressed="true">Bug</button><button type="button" data-k="suggestion" aria-pressed="false">Suggestion</button><button type="button" data-k="other" aria-pressed="false">Other</button></div>
+<textarea id="fbText" maxlength="4000" placeholder="What happened, or what would make this better?" required></textarea>
+<input id="fbEmail" type="email" maxlength="200" placeholder="Email, if you'd like a reply (optional)" autocomplete="email">
+<div class="fb-row"><span class="fb-msg" id="fbMsg"></span><button class="fb-send" id="fbSend" type="submit">Send</button></div>
+</form>
+<script>
+(()=>{const btn=document.getElementById('fbBtn'),pan=document.getElementById('fbPanel'),tx=document.getElementById('fbText'),em=document.getElementById('fbEmail'),msg=document.getElementById('fbMsg'),send=document.getElementById('fbSend');let kind='bug';
+const open=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){msg.textContent='';tx.focus()}};
+btn.onclick=()=>open(pan.hidden);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pan.hidden)open(false)});
+document.addEventListener('click',e=>{if(!pan.hidden&&!pan.contains(e.target)&&!btn.contains(e.target))open(false)});
+pan.querySelectorAll('.fb-kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;pan.querySelectorAll('.fb-kinds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+pan.onsubmit=async e=>{e.preventDefault();const text=tx.value.trim();if(!text)return;send.disabled=true;msg.textContent='Sending…';
+const row={kind,message:text,email:em.value.trim()||null,page:location.href.slice(0,500),device:navigator.userAgent.slice(0,400)};
+try{let ok=false;
+if(typeof SB!=='undefined'&&SB){const {error}=await SB.from('feedback').insert(row);ok=!error}
+else{const r=await fetch('https://rxkitwtfgbhgyneapgfx.supabase.co/rest/v1/feedback',{method:'POST',headers:{apikey:'sb_publishable_a_sszD017JtDTmQ5e_ERLQ_lW9z-e96','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});ok=r.ok}
+if(!ok)throw 0;tx.value='';msg.textContent='Thank you, it was sent.';setTimeout(()=>open(false),1600)}
+catch(_){msg.textContent='Could not send. Please try again.'}
+send.disabled=false}})();
+</script>
+</body></html>
