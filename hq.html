@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HQ · Sh. Adnan Rajeh Study</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--surface:#f3f7f9;--fg:#14232b;--muted:#5a6b74;--line:#d7e2e8;--accent:#11516d;--accent-soft:#e3eef3;--onaccent:#fff;--red:#b3261e;--red-soft:#fbe9e7;--amber:#8a5a00;--amber-soft:#fdf3dc;--green:#1e6b3a;--green-soft:#e4f3e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1b21;--surface:#14262e;--fg:#e8ebea;--muted:#9aa9af;--line:#24414c;--accent:#5db8c4;--accent-soft:#15343e;--onaccent:#0e1b21;--red:#ff8a80;--red-soft:#3a1f1d;--amber:#f3c26b;--amber-soft:#3a2e14;--green:#7fd39a;--green-soft:#173126}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1b21;--surface:#14262e;--fg:#e8ebea;--muted:#9aa9af;--line:#24414c;--accent:#5db8c4;--accent-soft:#15343e;--onaccent:#0e1b21;--red:#ff8a80;--red-soft:#3a1f1d;--amber:#f3c26b;--amber-soft:#3a2e14;--green:#7fd39a;--green-soft:#173126}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Barlow','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.5;padding:0 max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{margin:0;font-size:20px;line-height:1.2}
+header h1 small{display:block;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:#2fa35a;box-shadow:0 0 0 3px color-mix(in srgb,#2fa35a 25%,transparent)}
+.sp{flex:1}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:14px;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+.btn.danger{color:var(--red)}
+h2{font-size:17px;margin:28px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.tile b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.tile.hot{border-color:var(--red);background:var(--red-soft)}
+.tile.ok b{color:var(--green)}
+.tile.warn{border-color:var(--amber);background:var(--amber-soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.bar input{flex:1 1 200px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:var(--bg)}
+.card.new{border-left:4px solid var(--accent)}
+.card .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.tag.bug{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.suggestion{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tag.high{background:var(--red);color:#fff;border-color:transparent}
+.tag.medium{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tag.fixed{background:var(--green-soft);color:var(--green);border-color:transparent}
+.msg{white-space:pre-wrap;margin:10px 0;font-size:15px}
+.read{font-size:13px;background:var(--surface);border-radius:8px;padding:8px 10px;color:var(--fg)}
+.read b{font-weight:600}
+.meta{font-size:13px;color:var(--muted);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.acts select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.acts textarea{flex:1 1 260px;min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;resize:vertical}
+.saved{font-size:12px;color:var(--green)}
+.empty{color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+.panel{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin-bottom:18px}
+.panel h2{margin:12px 0 8px;font-size:15px}
+.list{list-style:none;padding:0;margin:0;font-size:14px}
+.list li{padding:7px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list small{color:var(--muted);display:block}
+.gate{max-width:380px;margin:12vh auto;text-align:center}
+.gate form{display:grid;gap:8px;margin-top:16px;text-align:left}
+.gate input{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--accent);color:var(--onaccent);padding:10px 14px;border-radius:10px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:9}
+.toast[hidden]{display:none}
+.inline-confirm{font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="gate"><p>Loading…</p></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(async()=>{
+const SB=supabase.createClient('https://rxkitwtfgbhgyneapgfx.supabase.co','sb_publishable_a_sszD017JtDTmQ5e_ERLQ_lW9z-e96');
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<86400*7)return Math.floor(s/86400)+' d ago';return new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+const when=d=>d?new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>e.hidden=true,4000)};
+const STATUS=[['new','New'],['looking','Looking into it'],['fixed','Fixed'],['closed','Closed']];
+let FB=[],USERS=[],STAT={},CAT=null,COMMITS=[],filt={status:'open',kind:'all',q:''},chan=null;
+
+function gate(msg){
+ app.innerHTML=`<div class="gate"><h1 style="font-size:22px;margin:0">HQ</h1><p style="color:var(--muted);margin:6px 0 0">Sh. Adnan Rajeh Study · admin only</p>
+ ${msg?`<p class="err">${esc(msg)}</p>`:''}
+ <button class="btn pri" id="g" style="width:100%;margin-top:14px">Continue with Google</button>
+ <form id="pf"><input id="em" type="email" placeholder="Email" autocomplete="email" required><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn" type="submit">Sign in with email</button><div class="err" id="pe"></div></form></div>`;
+ document.getElementById('g').onclick=()=>SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+ document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const r=await SB.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});if(r.error)document.getElementById('pe').textContent=r.error.message;else start()};
+}
+
+// first read: where it happened, how urgent it looks, repeats
+function firstRead(f){
+ let area='Home page',lect=null;
+ try{const u=new URL(f.page||'');const h=decodeURIComponent(u.hash.slice(1));
+  if(h.startsWith('v-')){const id=h.slice(2).split('~')[0];lect=CAT&&CAT[id];area='Lecture page'}
+  else if(h.startsWith('tz'))area='Tazkiyah Halaqah';else if(h==='search')area='Search';else if(h==='mine')area='My study';
+  else if(h.startsWith('s-'))area='Series page';else if(h.startsWith('t-')||h==='topics')area='Themes';else if(h==='years'||h.startsWith('y-'))area='By year';else if(h==='browse')area='Browse';else if(h&&h!=='home')area='Section: '+h}catch(e){}
+ const t=(f.message||'').toLowerCase();
+ const urgent=/(crash|broken|does ?n.?o?t (work|load|play|open|show)|won.?t|can.?t|cannot|not (work|load|play|open|show)|error|blank|black|stuck|freez|missing|wrong|lost|disappear|nothing happens)/.test(t);
+ const prio=f.kind==='bug'?(urgent?'high':'medium'):'low';
+ const key=t.replace(/\s+/g,' ').trim().slice(0,60);const dup=FB.filter(x=>x.id!==f.id&&(x.message||'').toLowerCase().replace(/\s+/g,' ').trim().slice(0,60)===key).length;
+ const ua=f.device||'';const dev=(/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Unknown device')+' · '+(/Edg/.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/Firefox|FxiOS/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Browser');
+ return {area,lect,prio,dup,dev};
+}
+
+function render(){
+ const open=FB.filter(f=>f.status==='new'||f.status==='looking');
+ const nNew=FB.filter(f=>f.status==='new').length, nHigh=open.filter(f=>firstRead(f).prio==='high').length;
+ const wk=Date.now()-7*864e5, newUsers=USERS.filter(u=>new Date(u.created_at)>wk).length;
+ const ka=STAT.keepalive?new Date(STAT.keepalive):null, kaOk=ka&&(Date.now()-ka<36*3600e3);
+ const shown=FB.filter(f=>(filt.status==='all'||(filt.status==='open'?(f.status==='new'||f.status==='looking'):f.status===filt.status))&&(filt.kind==='all'||f.kind===filt.kind)&&(!filt.q||((f.message||'')+' '+(f.email||'')+' '+(f.admin_note||'')).toLowerCase().includes(filt.q)));
+ const lectN=CAT?Object.keys(CAT).length:0;
+ app.innerHTML=`<header><h1>HQ<small>Sh. Adnan Rajeh Study</small></h1><span class="live"><span class="dot ${chan?'on':''}" id="ld"></span><span id="lt">${chan?'Live':'Connecting…'}</span></span><span class="sp"></span><a class="btn" href="./" target="_blank" rel="noopener">Open site</a><button class="btn" id="rf">Refresh</button><button class="btn" id="so">Sign out</button></header>
+ <div class="tiles">
+  <div class="tile ${nNew?'hot':''}"><b>${nNew}</b><span>New, not yet read</span></div>
+  <div class="tile ${nHigh?'warn':''}"><b>${nHigh}</b><span>Open bugs that look urgent</span></div>
+  <div class="tile"><b>${open.length}</b><span>Open in total</span></div>
+  <div class="tile"><b>${FB.length}</b><span>All feedback received</span></div>
+  <div class="tile"><b>${USERS.length}</b><span>Accounts</span></div>
+  <div class="tile"><b>${newUsers}</b><span>New accounts this week</span></div>
+  <div class="tile ${kaOk?'ok':'warn'}"><b>${kaOk?'Awake':'Check'}</b><span>Database keepalive · ${ka?ago(ka):'no ping yet'}</span></div>
+  <div class="tile"><b>${lectN.toLocaleString()}</b><span>Lectures in the catalogue</span></div>
+ </div>
+ <div class="cols"><section>
+  <h2>Feedback and bugs</h2>
+  <div class="bar">${[['open','Open'],['new','New'],['looking','Looking into it'],['fixed','Fixed'],['closed','Closed'],['all','All']].map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${filt.status===k}">${n}</button>`).join('')}</div>
+  <div class="bar">${[['all','Any type'],['bug','Bugs'],['suggestion','Suggestions'],['other','Other']].map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${filt.kind===k}">${n}</button>`).join('')}<input id="fq" type="search" placeholder="Search messages, emails, notes" value="${esc(filt.q)}"></div>
+  ${shown.length?shown.map(card).join(''):`<div class="empty">${FB.length?'Nothing matches these filters.':'No feedback yet. New reports appear here the moment they are sent.'}</div>`}
+ </section><aside>
+  <div class="panel"><h2>Accounts</h2>${USERS.length?`<table><tr><th>Account</th><th>Joined</th><th>Last in</th></tr>${USERS.slice(0,40).map(u=>`<tr><td>${esc(u.email||'(no email)')}<br><small style="color:var(--muted)">${esc(u.provider||'email')}${u.has_data?' · saves progress':''}</small></td><td>${ago(u.created_at)}</td><td>${u.last_sign_in_at?ago(u.last_sign_in_at):'never'}</td></tr>`).join('')}</table>`:'<p style="color:var(--muted)">No accounts yet.</p>'}</div>
+  <div class="panel"><h2>Latest site updates</h2><ul class="list">${COMMITS.length?COMMITS.map(c=>`<li><a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.commit.message.split('\n')[0])}</a><small>${ago(c.commit.author.date)}</small></li>`).join(''):'<li style="color:var(--muted)">Could not load right now.</li>'}</ul></div>
+ </aside></div>`;
+ bind();
+}
+
+function card(f){
+ const r=firstRead(f);
+ return `<article class="card ${f.status==='new'?'new':''}" data-id="${f.id}">
+ <div class="top"><span class="tag ${esc(f.kind)}">${f.kind==='bug'?'Bug':f.kind==='suggestion'?'Suggestion':'Other'}</span>${f.kind==='bug'?`<span class="tag ${r.prio}">${r.prio==='high'?'Looks urgent':'Normal'}</span>`:''}${f.status==='fixed'?'<span class="tag fixed">Fixed</span>':''}<span>#${f.id}</span><span>${ago(f.created_at)}</span><span>${when(f.created_at)}</span></div>
+ <div class="msg">${esc(f.message)}</div>
+ <div class="read"><b>First read:</b> ${esc(r.area)}${r.lect?` · <a href="./#v-${esc(r.lect.id)}" target="_blank" rel="noopener">${esc(r.lect.title)}</a>`:''} · ${esc(r.dev)}${f.user_id?' · signed in':' · not signed in'}${r.dup?` · <b>${r.dup} similar report${r.dup>1?'s':''}</b>`:''}</div>
+ <div class="meta">${f.page?`<a href="${esc(f.page)}" target="_blank" rel="noopener">Open the page they were on</a>`:''}${f.email?`<a href="mailto:${esc(f.email)}?subject=${encodeURIComponent('Your feedback on the Sh. Adnan Rajeh study site')}">Reply to ${esc(f.email)}</a>`:'<span>No email left</span>'}${f.updated_at?`<span>Updated ${ago(f.updated_at)}</span>`:''}</div>
+ <div class="acts"><select data-act="status" aria-label="Status">${STATUS.map(([k,n])=>`<option value="${k}" ${f.status===k?'selected':''}>${n}</option>`).join('')}</select>
+ <textarea data-act="note" placeholder="Your notes (only you see these)">${esc(f.admin_note||'')}</textarea><span class="saved" data-saved></span>
+ <span class="inline-confirm" data-del><button class="btn danger" data-act="del">Delete</button></span></div></article>`;
+}
+
+function bind(){
+ document.getElementById('so').onclick=async()=>{await SB.auth.signOut();if(chan)SB.removeChannel(chan);chan=null;gate()};
+ document.getElementById('rf').onclick=()=>load(true);
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{filt.status=b.dataset.s;render()});
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{filt.kind=b.dataset.k;render()});
+ const q=document.getElementById('fq');q.oninput=()=>{filt.q=q.value.toLowerCase().trim();clearTimeout(bind._q);bind._q=setTimeout(()=>{render();const n=document.getElementById('fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+ app.querySelectorAll('.card').forEach(c=>{const id=+c.dataset.id,f=FB.find(x=>x.id===id),sv=c.querySelector('[data-saved]');
+  const save=async patch=>{sv.textContent='Saving…';const now=new Date().toISOString();const {error}=await SB.from('feedback').update({...patch,updated_at:now}).eq('id',id);if(error){sv.textContent='Not saved: '+error.message;return}Object.assign(f,patch,{updated_at:now});sv.textContent='Saved'};
+  c.querySelector('[data-act=status]').onchange=async e=>{await save({status:e.target.value});setTimeout(render,500)};
+  const n=c.querySelector('[data-act=note]');n.onblur=()=>{if((f.admin_note||'')!==n.value)save({admin_note:n.value||null})};
+  c.querySelector('[data-act=del]').onclick=()=>{const w=c.querySelector('[data-del]');w.innerHTML=`Delete for good? <button class="btn danger" data-y>Yes, delete</button> <button class="btn" data-n>Keep</button>`;
+   w.querySelector('[data-n]').onclick=render;
+   w.querySelector('[data-y]').onclick=async()=>{const {error}=await SB.from('feedback').delete().eq('id',id);if(error){toast('Not deleted: '+error.message);return}FB=FB.filter(x=>x.id!==id);render()}};
+ });
+}
+
+async function load(manual){
+ const [fb,us,st]=await Promise.all([SB.from('feedback').select('*').order('created_at',{ascending:false}).limit(1000),SB.rpc('admin_users'),SB.rpc('admin_status')]);
+ if(us.error){await SB.auth.signOut();gate("This account doesn't have HQ access. Sign in with your admin account.");return false}
+ FB=fb.data||[];USERS=us.data||[];STAT=st.data||{};
+ if(!CAT){try{const c=await (await fetch('data/catalog.json')).json();CAT={};c.filter(x=>!x.g&&!x.skip).forEach(x=>CAT[x.id]={id:x.id,title:(x.s?(x.s+': '):'')+(x.lab||x.dt||x.t)})}catch(e){CAT={}}}
+ try{const r=await fetch('https://api.github.com/repos/asimi99/adnan-rajeh-study/commits?per_page=8');if(r.ok)COMMITS=await r.json()}catch(e){}
+ const a=document.activeElement;if(!manual&&a&&a.tagName==='TEXTAREA'&&app.contains(a))return true;
+ render();if(manual)toast('Up to date');return true;
+}
+
+function goLive(){
+ if(chan)return;
+ chan=SB.channel('hq-feedback').on('postgres_changes',{event:'INSERT',schema:'public',table:'feedback'},p=>{if(!FB.some(x=>x.id===p.new.id)){FB.unshift(p.new);render();toast('New '+(p.new.kind==='bug'?'bug report':'feedback')+' just came in');if(document.hidden)document.title='(new) HQ · Sh. Adnan Rajeh Study'}})
+ .subscribe(s=>{const d=document.getElementById('ld'),t=document.getElementById('lt');if(d){d.classList.toggle('on',s==='SUBSCRIBED');t.textContent=s==='SUBSCRIBED'?'Live':'Reconnecting…'}});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='HQ · Sh. Adnan Rajeh Study'});
+setInterval(()=>{if(!document.hidden&&app.querySelector('header'))load()},120000);
+
+async function start(){const {data}=await SB.auth.getSession();if(!data.session){gate();return}if(await load())goLive()}
+SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!app.querySelector('header'))start()});
+start();
+})();
+</script>
+</body>
+</html>
