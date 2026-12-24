@@ -1,0 +1,8 @@
+.env
+.DS_Store
+/ios/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+node_modules/
