@@ -2,9 +2,12 @@ import Foundation
 
 enum Remote {
     static let site = URL(string: "https://asimi99.github.io/adnan-rajeh-study/")!
-    static let supabase = URL(string: "https://rxkitwtfgbhgyneapgfx.supabase.co")!
-    /// Public publishable key, the same one the website ships. Row level security protects the data.
-    static let anonKey = "sb_publishable_a_sszD017JtDTmQ5e_ERLQ_lW9z-e96"
+    /// Public Firebase web key, the same one the website ships. Security rules protect the data.
+    static let firebaseKey = "AIzaSyA5KvwxWFHM6YjxMMC1-PpMprG9Hzd2WFQ"
+    static let firebaseProject = "adnan-study"
+    static let googleClientID = "560383916364-sglpnt827dg15nvch4lrai1du3l5kh9a.apps.googleusercontent.com"
+    static let googleRedirectScheme = "com.googleusercontent.apps.560383916364-sglpnt827dg15nvch4lrai1du3l5kh9a"
+    static let googleRedirectURI = googleRedirectScheme + ":/oauthredirect"
     static let privacy = URL(string: "https://asimi99.github.io/adnan-rajeh-study/privacy.html")!
     static let terms = URL(string: "https://asimi99.github.io/adnan-rajeh-study/terms.html")!
     static let dataDeletion = URL(string: "https://asimi99.github.io/adnan-rajeh-study/data-deletion.html")!

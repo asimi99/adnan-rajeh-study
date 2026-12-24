@@ -255,9 +255,6 @@ struct SignInView: View {
                     Button { oauth("google") } label: {
                         Label("Continue with Google", systemImage: "globe").frame(maxWidth: .infinity)
                     }
-                    Button { oauth("facebook") } label: {
-                        Label("Continue with Facebook", systemImage: "person.2").frame(maxWidth: .infinity)
-                    }
                 }
 
                 Section(creating ? "Create an account" : "Sign in with email") {
