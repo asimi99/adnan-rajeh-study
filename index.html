@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sh. Adnan"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style></head><body><title>Sh. Adnan Rajeh Study</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#ffffff"><script>(()=>{let t=null;try{t=localStorage.getItem("theme")}catch(e){}const sys=matchMedia("(prefers-color-scheme: dark)");const apply=x=>{document.documentElement.dataset.theme=x;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=x==="dark"?"#0e1b21":"#ffffff"};apply(t||(sys.matches?"dark":"light"));sys.addEventListener("change",e=>{let s=null;try{s=localStorage.getItem("theme")}catch(_){}if(!s)apply(e.matches?"dark":"light")});window.__setTheme=x=>{try{localStorage.setItem("theme",x)}catch(e){}apply(x)}})()</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sh. Adnan"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style></head><body><title>Sh. Adnan Rajeh Study</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Amiri:wght@400;700&display=swap">
 <style>
@@ -280,6 +280,16 @@ details.sec summary{font-size:18px}
  html.inbrowser .fb-panel{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
  .browse a.series{padding:14px 14px}
 }
+
+.themebtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;padding:0;flex:none}
+.themebtn:hover{border-color:var(--accent);color:var(--accent)}
+.themebtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.themebtn .sun{display:none}
+:root[data-theme="dark"] .themebtn .sun{display:block}
+:root[data-theme="dark"] .themebtn .moon{display:none}
+:root[data-theme="dark"] .fb-btn,:root[data-theme="dark"] .fb-panel{box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#player,#player iframe,.player iframe{background:#000}
+@media (max-width:860px){.top .themebtn{order:2;margin-left:auto;width:34px;height:34px}.top .acct{margin-left:0}}
 </style>
 <header class="top">
   <h1><a href="#home">Sh. Adnan Rajeh<small>Study of his teaching</small></a></h1>
@@ -287,7 +297,7 @@ details.sec summary{font-size:18px}
     <input id="q" type="search" placeholder="Search anything he has said" aria-label="Search" autocomplete="off">
     <button type="submit">Search</button>
   </form>
-  <button type="button" id="acct" class="acct">Sign in</button>
+  <button type="button" id="themebtn" class="themebtn" aria-label="Switch to night mode" title="Night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><button type="button" id="acct" class="acct">Sign in</button>
 </header>
 <div id="authbox" class="authbox" hidden><form id="authform"><button type="button" id="aclose" class="aclose" aria-label="Close">×</button><h3 id="authh">Sign in</h3><p class="muted" style="font-size:13px;margin:0 0 10px">Your progress and reflections follow you on every device.</p>
 <button type="button" id="agoogle" class="gbtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><button type="button" id="afacebook" class="gbtn" style="margin-top:8px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continue with Facebook</button><div class="aor" id="aor"><span>or</span></div>
@@ -762,6 +772,7 @@ route();
 <div class="fb-row"><span class="fb-msg" id="fbMsg"></span><button class="fb-send" id="fbSend" type="submit">Send</button></div>
 </form>
 <script>
+(()=>{const b=document.getElementById('themebtn');if(!b)return;const sync=()=>{const d=document.documentElement.dataset.theme==='dark';b.setAttribute('aria-label',d?'Switch to day mode':'Switch to night mode');b.title=d?'Day mode':'Night mode'};sync();b.onclick=()=>{window.__setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');sync()};new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})})();
 (()=>{const btn=document.getElementById('fbBtn'),pan=document.getElementById('fbPanel'),tx=document.getElementById('fbText'),em=document.getElementById('fbEmail'),msg=document.getElementById('fbMsg'),send=document.getElementById('fbSend');let kind='bug';
 const open=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){msg.textContent='';tx.focus()}};
 btn.onclick=()=>open(pan.hidden);
