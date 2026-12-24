@@ -80,25 +80,28 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;word-break
 <body>
 <div class="wrap" id="app"><div class="gate"><p>Loading…</p></div></div>
 <div class="toast" id="toast" hidden></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (async()=>{
-const SB=supabase.createClient('https://rxkitwtfgbhgyneapgfx.supabase.co','sb_publishable_a_sszD017JtDTmQ5e_ERLQ_lW9z-e96');
+firebase.initializeApp({apiKey:'AIzaSyA5KvwxWFHM6YjxMMC1-PpMprG9Hzd2WFQ',authDomain:'adnan-study.firebaseapp.com',projectId:'adnan-study',storageBucket:'adnan-study.firebasestorage.app',messagingSenderId:'560383916364',appId:'1:560383916364:web:aee00fd435d77fa5a737e9'});
+const AUTH=firebase.auth(),DB=firebase.firestore(),TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const toD=v=>v&&v.toDate?v.toDate():v?new Date(v):null;
+const fbRow=d=>{const x=d.data();return Object.assign({},x,{id:d.id,created_at:toD(x.created_at)||new Date(),updated_at:toD(x.updated_at)})};
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<86400*7)return Math.floor(s/86400)+' d ago';return new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 const when=d=>d?new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>e.hidden=true,4000)};
 const STATUS=[['new','New'],['looking','Looking into it'],['fixed','Fixed'],['closed','Closed']];
-let FB=[],USERS=[],STAT={},CAT=null,COMMITS=[],filt={status:'open',kind:'all',q:''},chan=null;
+let FB=[],USERS=[],CAT=null,COMMITS=[],filt={status:'open',kind:'all',q:''},chan=null,first=true;
 
 function gate(msg){
  app.innerHTML=`<div class="gate"><h1 style="font-size:22px;margin:0">HQ</h1><p style="color:var(--muted);margin:6px 0 0">Sh. Adnan Rajeh Study · admin only</p>
  ${msg?`<p class="err">${esc(msg)}</p>`:''}
  <button class="btn pri" id="g" style="width:100%;margin-top:14px">Continue with Google</button>
  <form id="pf"><input id="em" type="email" placeholder="Email" autocomplete="email" required><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn" type="submit">Sign in with email</button><div class="err" id="pe"></div></form></div>`;
- document.getElementById('g').onclick=()=>{try{localStorage.setItem('goHQ','1')}catch(e){}SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/hq\.html$/,'')}})};
- document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const r=await SB.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});if(r.error)document.getElementById('pe').textContent=r.error.message;else start()};
+ document.getElementById('g').onclick=async()=>{const pr=new firebase.auth.GoogleAuthProvider();try{await AUTH.signInWithPopup(pr)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))AUTH.signInWithRedirect(pr);else if(!/popup-closed|cancelled-popup/.test(e.code||''))document.getElementById('pe').textContent='Sign-in failed. Please try again.'}};
+ document.getElementById('pf').onsubmit=async e=>{e.preventDefault();try{await AUTH.signInWithEmailAndPassword(document.getElementById('em').value.trim(),document.getElementById('pw').value)}catch(x){document.getElementById('pe').textContent='Wrong email or password.'}};
 }
 
 // first read: where it happened, how urgent it looks, repeats
@@ -120,7 +123,7 @@ function render(){
  const open=FB.filter(f=>f.status==='new'||f.status==='looking');
  const nNew=FB.filter(f=>f.status==='new').length, nHigh=open.filter(f=>firstRead(f).prio==='high').length;
  const wk=Date.now()-7*864e5, newUsers=USERS.filter(u=>new Date(u.created_at)>wk).length;
- const ka=STAT.keepalive?new Date(STAT.keepalive):null, kaOk=ka&&(Date.now()-ka<36*3600e3);
+ const saving=USERS.filter(u=>u.has_data).length;
  const shown=FB.filter(f=>(filt.status==='all'||(filt.status==='open'?(f.status==='new'||f.status==='looking'):f.status===filt.status))&&(filt.kind==='all'||f.kind===filt.kind)&&(!filt.q||((f.message||'')+' '+(f.email||'')+' '+(f.admin_note||'')).toLowerCase().includes(filt.q)));
  const lectN=CAT?Object.keys(CAT).length:0;
  app.innerHTML=`<header><h1>HQ<small>Sh. Adnan Rajeh Study</small></h1><span class="live"><span class="dot ${chan?'on':''}" id="ld"></span><span id="lt">${chan?'Live':'Connecting…'}</span></span><span class="sp"></span><a class="btn" href="./" target="_blank" rel="noopener">Open site</a><button class="btn" id="rf">Refresh</button><button class="btn" id="so">Sign out</button></header>
@@ -131,7 +134,7 @@ function render(){
   <div class="tile"><b>${FB.length}</b><span>All feedback received</span></div>
   <div class="tile"><b>${USERS.length}</b><span>Accounts</span></div>
   <div class="tile"><b>${newUsers}</b><span>New accounts this week</span></div>
-  <div class="tile ${kaOk?'ok':'warn'}"><b>${kaOk?'Awake':'Check'}</b><span>Database keepalive · ${ka?ago(ka):'no ping yet'}</span></div>
+  <div class="tile"><b>${saving}</b><span>Accounts saving progress</span></div>
   <div class="tile"><b>${lectN.toLocaleString()}</b><span>Lectures in the catalogue</span></div>
  </div>
  <div class="cols"><section>
@@ -140,7 +143,7 @@ function render(){
   <div class="bar">${[['all','Any type'],['bug','Bugs'],['suggestion','Suggestions'],['other','Other']].map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${filt.kind===k}">${n}</button>`).join('')}<input id="fq" type="search" placeholder="Search messages, emails, notes" value="${esc(filt.q)}"></div>
   ${shown.length?shown.map(card).join(''):`<div class="empty">${FB.length?'Nothing matches these filters.':'No feedback yet. New reports appear here the moment they are sent.'}</div>`}
  </section><aside>
-  <div class="panel"><h2>Accounts</h2>${USERS.length?`<table><tr><th>Account</th><th>Joined</th><th>Last in</th></tr>${USERS.slice(0,40).map(u=>`<tr><td>${esc(u.email||'(no email)')}<br><small style="color:var(--muted)">${esc(u.provider||'email')}${u.has_data?' · saves progress':''}</small></td><td>${ago(u.created_at)}</td><td>${u.last_sign_in_at?ago(u.last_sign_in_at):'never'}</td></tr>`).join('')}</table>`:'<p style="color:var(--muted)">No accounts yet.</p>'}</div>
+  <div class="panel"><h2>Accounts</h2>${USERS.length?`<table><tr><th>Account</th><th>Joined</th><th>Last active</th></tr>${USERS.slice(0,40).map(u=>`<tr><td>${esc(u.email||'(no email)')}${u.name?`<br><small style="color:var(--muted)">${esc(u.name)}</small>`:''}</td><td>${u.created_at?ago(u.created_at):'earlier'}</td><td>${u.updated_at?ago(u.updated_at):'never'}</td></tr>`).join('')}</table>`:'<p style="color:var(--muted)">No accounts yet.</p>'}</div>
   <div class="panel"><h2>Latest site updates</h2><ul class="list">${COMMITS.length?COMMITS.map(c=>`<li><a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.commit.message.split('\n')[0])}</a><small>${ago(c.commit.author.date)}</small></li>`).join(''):'<li style="color:var(--muted)">Could not load right now.</li>'}</ul></div>
  </aside></div>`;
  bind();
@@ -149,7 +152,7 @@ function render(){
 function card(f){
  const r=firstRead(f);
  return `<article class="card ${f.status==='new'?'new':''}" data-id="${f.id}">
- <div class="top"><span class="tag ${esc(f.kind)}">${f.kind==='bug'?'Bug':f.kind==='suggestion'?'Suggestion':'Other'}</span>${f.kind==='bug'?`<span class="tag ${r.prio}">${r.prio==='high'?'Looks urgent':'Normal'}</span>`:''}${f.status==='fixed'?'<span class="tag fixed">Fixed</span>':''}<span>#${f.id}</span><span>${ago(f.created_at)}</span><span>${when(f.created_at)}</span></div>
+ <div class="top"><span class="tag ${esc(f.kind)}">${f.kind==='bug'?'Bug':f.kind==='suggestion'?'Suggestion':'Other'}</span>${f.kind==='bug'?`<span class="tag ${r.prio}">${r.prio==='high'?'Looks urgent':'Normal'}</span>`:''}${f.status==='fixed'?'<span class="tag fixed">Fixed</span>':''}<span>#${esc(String(f.id).slice(0,6))}</span><span>${ago(f.created_at)}</span><span>${when(f.created_at)}</span></div>
  <div class="msg">${esc(f.message)}</div>
  <div class="read"><b>First read:</b> ${esc(r.area)}${r.lect?` · <a href="./#v-${esc(r.lect.id)}" target="_blank" rel="noopener">${esc(r.lect.title)}</a>`:''} · ${esc(r.dev)}${f.user_id?' · signed in':' · not signed in'}${r.dup?` · <b>${r.dup} similar report${r.dup>1?'s':''}</b>`:''}</div>
  <div class="meta">${f.page?`<a href="${esc(f.page)}" target="_blank" rel="noopener">Open the page they were on</a>`:''}${f.email?`<a href="mailto:${esc(f.email)}?subject=${encodeURIComponent('Your feedback on the Sh. Adnan Rajeh study site')}">Reply to ${esc(f.email)}</a>`:'<span>No email left</span>'}${f.updated_at?`<span>Updated ${ago(f.updated_at)}</span>`:''}</div>
@@ -159,25 +162,26 @@ function card(f){
 }
 
 function bind(){
- document.getElementById('so').onclick=async()=>{await SB.auth.signOut();if(chan)SB.removeChannel(chan);chan=null;gate()};
+ document.getElementById('so').onclick=async()=>{if(chan)chan();chan=null;await AUTH.signOut()};
  document.getElementById('rf').onclick=()=>load(true);
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{filt.status=b.dataset.s;render()});
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{filt.kind=b.dataset.k;render()});
  const q=document.getElementById('fq');q.oninput=()=>{filt.q=q.value.toLowerCase().trim();clearTimeout(bind._q);bind._q=setTimeout(()=>{render();const n=document.getElementById('fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
- app.querySelectorAll('.card').forEach(c=>{const id=+c.dataset.id,f=FB.find(x=>x.id===id),sv=c.querySelector('[data-saved]');
-  const save=async patch=>{sv.textContent='Saving…';const now=new Date().toISOString();const {error}=await SB.from('feedback').update({...patch,updated_at:now}).eq('id',id);if(error){sv.textContent='Not saved: '+error.message;return}Object.assign(f,patch,{updated_at:now});sv.textContent='Saved'};
+ app.querySelectorAll('.card').forEach(c=>{const id=c.dataset.id,f=FB.find(x=>x.id===id),sv=c.querySelector('[data-saved]');
+  const save=async patch=>{sv.textContent='Saving…';try{await DB.collection('feedback').doc(id).update(Object.assign({},patch,{updated_at:TS()}))}catch(e){sv.textContent='Not saved. Try again.';return}Object.assign(f,patch,{updated_at:new Date()});sv.textContent='Saved'};
   c.querySelector('[data-act=status]').onchange=async e=>{await save({status:e.target.value});setTimeout(render,500)};
   const n=c.querySelector('[data-act=note]');n.onblur=()=>{if((f.admin_note||'')!==n.value)save({admin_note:n.value||null})};
   c.querySelector('[data-act=del]').onclick=()=>{const w=c.querySelector('[data-del]');w.innerHTML=`Delete for good? <button class="btn danger" data-y>Yes, delete</button> <button class="btn" data-n>Keep</button>`;
    w.querySelector('[data-n]').onclick=render;
-   w.querySelector('[data-y]').onclick=async()=>{const {error}=await SB.from('feedback').delete().eq('id',id);if(error){toast('Not deleted: '+error.message);return}FB=FB.filter(x=>x.id!==id);render()}};
+   w.querySelector('[data-y]').onclick=async()=>{try{await DB.collection('feedback').doc(id).delete()}catch(e){toast('Not deleted. Try again.');return}FB=FB.filter(x=>x.id!==id);render()}};
  });
 }
 
 async function load(manual){
- const [fb,us,st]=await Promise.all([SB.from('feedback').select('*').order('created_at',{ascending:false}).limit(1000),SB.rpc('admin_users'),SB.rpc('admin_status')]);
- if(us.error){await SB.auth.signOut();gate("This account doesn't have HQ access. Sign in with your admin account.");return false}
- FB=fb.data||[];USERS=us.data||[];STAT=st.data||{};
+ let fb,us;try{[fb,us]=await Promise.all([DB.collection('feedback').orderBy('created_at','desc').limit(1000).get(),DB.collection('users').get()])}
+ catch(e){await AUTH.signOut();gate("This account doesn't have HQ access. Sign in with your admin account.");return false}
+ FB=fb.docs.map(fbRow);
+ USERS=us.docs.map(d=>{const x=d.data(),dd=x.data||{};return {id:d.id,email:x.email,name:x.name,created_at:toD(x.created_at),updated_at:toD(x.updated_at),has_data:Object.keys(dd.prog||{}).length+Object.keys(dd.notes||{}).length>0}}).sort((a,b)=>(b.updated_at||0)-(a.updated_at||0));
  if(!CAT){try{const c=await (await fetch('data/catalog.json')).json();CAT={};c.filter(x=>!x.g&&!x.skip).forEach(x=>CAT[x.id]={id:x.id,title:(x.s?(x.s+': '):'')+(x.lab||x.dt||x.t)})}catch(e){CAT={}}}
  try{const r=await fetch('https://api.github.com/repos/asimi99/adnan-rajeh-study/commits?per_page=8');if(r.ok)COMMITS=await r.json()}catch(e){}
  const a=document.activeElement;if(!manual&&a&&a.tagName==='TEXTAREA'&&app.contains(a))return true;
@@ -186,15 +190,18 @@ async function load(manual){
 
 function goLive(){
  if(chan)return;
- chan=SB.channel('hq-feedback').on('postgres_changes',{event:'INSERT',schema:'public',table:'feedback'},p=>{if(!FB.some(x=>x.id===p.new.id)){FB.unshift(p.new);render();toast('New '+(p.new.kind==='bug'?'bug report':'feedback')+' just came in');if(document.hidden)document.title='(new) HQ · Sh. Adnan Rajeh Study'}})
- .subscribe(s=>{const d=document.getElementById('ld'),t=document.getElementById('lt');if(d){d.classList.toggle('on',s==='SUBSCRIBED');t.textContent=s==='SUBSCRIBED'?'Live':'Reconnecting…'}});
+ let init=true;
+ chan=DB.collection('feedback').orderBy('created_at','desc').limit(50).onSnapshot(snap=>{const d=document.getElementById('ld'),t=document.getElementById('lt');if(d){d.classList.add('on');t.textContent='Live'}
+  if(init){init=false;return}
+  snap.docChanges().forEach(ch=>{if(ch.type!=='added'||ch.doc.metadata.hasPendingWrites)return;const r=fbRow(ch.doc);if(FB.some(x=>x.id===r.id))return;FB.unshift(r);render();toast('New '+(r.kind==='bug'?'bug report':'feedback')+' just came in');if(document.hidden)document.title='(new) HQ · Sh. Adnan Rajeh Study'})},
+  ()=>{const d=document.getElementById('ld'),t=document.getElementById('lt');if(d){d.classList.remove('on');t.textContent='Reconnecting…'}});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='HQ · Sh. Adnan Rajeh Study'});
 setInterval(()=>{if(!document.hidden&&app.querySelector('header'))load()},120000);
 
-async function start(){try{localStorage.removeItem('goHQ')}catch(e){}const {data}=await SB.auth.getSession();if(!data.session){gate();return}if(await load())goLive()}
-SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!app.querySelector('header'))start()});
-start();
+try{localStorage.removeItem('goHQ')}catch(e){}
+AUTH.getRedirectResult().catch(()=>{});
+AUTH.onAuthStateChanged(async u=>{if(!u){if(chan)chan();chan=null;gate();return}if(app.querySelector('header'))return;if(await load())goLive()});
 })();
 </script>
 </body>
