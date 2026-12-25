@@ -387,9 +387,10 @@ async function cloudPush(extra){if(!DB||!USER)return;const D=JSON.parse(JSON.str
 async function cloudPull(){if(!DB||!USER)return;let snap=null;try{snap=await udoc().get()}catch(e){return}const D=ME.load(),C=(snap.exists&&snap.data().data)||{};
  for(const k of ['prog','notes','tz'])D[k]=mergeMaps(D[k],C[k]||{});try{localStorage.setItem(ME.k,JSON.stringify(D))}catch(e){}await cloudPush(snap.exists?null:{created_at:TS()});route()}
 function acctUI(){const b=document.getElementById('acct');if(!b)return;b.textContent=USER?(USER.email||'Account').split('@')[0]+' · Sign out':'Sign in'}
+function authClose(){document.getElementById('authbox').hidden=true;document.getElementById('apass').value='';document.getElementById('aerr').textContent=''}
 if(AUTH){AUTH.getRedirectResult().catch(()=>{});
  AUTH.onAuthStateChanged(u=>{let go=null;try{go=localStorage.getItem('goHQ')}catch(_){}if(u&&go){try{localStorage.removeItem('goHQ')}catch(_){}location.replace('hq.html');return}
-  const was=USER;USER=u||null;acctUI();if(USER&&!was)cloudPull()})}
+  const was=USER;USER=u||null;acctUI();if(USER)authClose();if(USER&&!was)cloudPull()})}
 document.addEventListener('click',async e=>{
  if(e.target.id==='acct'){if(!AUTH)return;if(USER){await AUTH.signOut();try{localStorage.removeItem(ME.k)}catch(x){}ME.d=null;route();return}document.getElementById('authbox').hidden=false;document.getElementById('aemail').focus();return}
  if(e.target.id==='delmine'){e.preventDefault();const b=e.target;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Tap again to erase everything';return}ME.d={prog:{},notes:{},tz:{}};try{localStorage.setItem(ME.k,JSON.stringify(ME.d))}catch(x){}if(DB&&USER){await cloudPush()}route();return}
