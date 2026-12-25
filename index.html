@@ -355,7 +355,7 @@ function md5(str){function R(n,c){return(n<<c)|(n>>>(32-c))}function A(x,y){cons
 const NB=24;const bucketOf=term=>Number(BigInt('0x'+md5(term))%BigInt(NB));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
-const fmtD=s=>{if(!s)return '';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
+const fmtD=s=>{if(!s)return '';const M=Math.round(s/60),h=Math.floor(M/60),m=M%60;return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtDate=c=>{if(c.date){const [y,m,d]=c.date.split('-');return `${+d} ${MON[+m-1]} ${y}`}if(c.ad){const [y,m]=c.ad.split('-');return `~${MON[+m-1]} ${y}`}return ''};
 const isAr=s=>{s=s||'';const a=(s.match(/[\u0600-\u06FF]/g)||[]).length,l=(s.match(/[A-Za-z]/g)||[]).length;return a>l};
@@ -550,10 +550,10 @@ function snippet(text,pos,rx){
  return (s>0?'… ':'')+frag+(e<text.length?' …':'');
 }
 const momentHtml=(id,m)=>`<div class="moment"><a class="ts" href="${yt(id,m.t)}" target="_blank" rel="noopener">${fmtT(m.t)}</a><a href="${yt(id,m.t)}" target="_blank" rel="noopener">${m.snip}</a></div>`;
-let lastQuery='';let filterCat='all';
+let lastQuery='';try{lastQuery=sessionStorage.getItem('q')||''}catch(e){}let filterCat='all';
 async function search(q){
  const nav=++_nav;
- renderRail('search');lastQuery=q;
+ renderRail('search');lastQuery=q;try{sessionStorage.setItem('q',q)}catch(e){}
  const terms=[...new Set(toks(q))];const rawq=q.toLowerCase().trim();
  main.innerHTML=`<section class="block"><h2>“${esc(q)}”</h2><div class="filters" id="filters"></div><p class="status" id="sstatus">Searching…</p><div class="results" id="results"></div></section>`;
  // title matches across the whole catalog (khaterahs included)
