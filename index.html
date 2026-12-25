@@ -380,19 +380,25 @@ async function getDocs(){if(!docs)docs=await (await fetch('data/docs.json')).jso
 const ME={k:'ars:v1',d:null,load(){if(this.d)return this.d;try{this.d=JSON.parse(localStorage.getItem(this.k)||'{}')}catch(e){this.d={}}this.d.prog=this.d.prog||{};this.d.notes=this.d.notes||{};this.d.tz=this.d.tz||{};return this.d},
  save(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}if(USER){clearTimeout(_pushT);_pushT=setTimeout(cloudPush,3000)}},
  prog(id){return this.load().prog[id]},setProg(id,t,d){const D=this.load();D.prog[id]={t:Math.floor(t),d:Math.floor(d||0),at:Date.now()};this.save()},
- note(id){return (this.load().notes[id]||{}).text||''},setNote(id,text){const D=this.load();if(text.trim())D.notes[id]={text,at:Date.now()};else delete D.notes[id];this.save()}};
+ note(id){return (this.load().notes[id]||{}).text||''},setNote(id,text){const D=this.load();if(text.trim()||D.notes[id])D.notes[id]={text:text.trim()?text:'',at:Date.now()};this.save()}};
+let _noteSave=null;const flushNote=()=>{const f=_noteSave;_noteSave=null;if(f)f()};
+window.addEventListener('pagehide',flushNote);
 function mergeMaps(a,b){const o={...a};for(const[k,v]of Object.entries(b||{}))if(!o[k]||(v.at||0)>(o[k].at||0))o[k]=v;return o}
 const udoc=()=>DB.collection('users').doc(USER.uid);
 async function cloudPush(extra){if(!DB||!USER)return;const D=JSON.parse(JSON.stringify(ME.load()));try{await udoc().set(Object.assign({data:D,updated_at:TS(),email:USER.email||null,name:USER.displayName||null},extra||{}),{merge:true})}catch(e){}}
 async function cloudPull(){if(!DB||!USER)return;let snap=null;try{snap=await udoc().get()}catch(e){return}const D=ME.load(),C=(snap.exists&&snap.data().data)||{};
- for(const k of ['prog','notes','tz'])D[k]=mergeMaps(D[k],C[k]||{});try{localStorage.setItem(ME.k,JSON.stringify(D))}catch(e){}await cloudPush(snap.exists?null:{created_at:TS()});route()}
+ for(const k of ['prog','notes','tz'])D[k]=mergeMaps(D[k],C[k]||{});try{localStorage.setItem(ME.k,JSON.stringify(D))}catch(e){}await cloudPush(snap.exists?null:{created_at:TS()});refresh()}
+// show synced data without restarting the page someone is on
+function refresh(){const h=(location.hash||'#home').slice(1);if(h==='home')return home();if(h==='mine')return mine();
+ if(!h.startsWith('v-'))return;const [id,tt]=h.slice(2).split('~'),ta=document.getElementById('myref');if(ta&&document.activeElement!==ta&&!_noteSave)ta.value=ME.note(id);
+ const p=ME.prog(id),fr=document.getElementById('ytf');if(fr&&!tt&&window._yts==null&&p&&p.t>30&&(!p.d||p.t<p.d-60)&&!fr.src.includes('&start='))fr.src=embed(id,p.t,true)}
 function acctUI(){const b=document.getElementById('acct');if(!b)return;b.textContent=USER?(USER.email||'Account').split('@')[0]+' · Sign out':'Sign in'}
 function authClose(){document.getElementById('authbox').hidden=true;document.getElementById('apass').value='';document.getElementById('aerr').textContent=''}
 if(AUTH){AUTH.getRedirectResult().catch(()=>{});
  AUTH.onAuthStateChanged(u=>{let go=null;try{go=localStorage.getItem('goHQ')}catch(_){}if(u&&go){try{localStorage.removeItem('goHQ')}catch(_){}location.replace('hq.html');return}
   const was=USER;USER=u||null;acctUI();if(USER)authClose();if(USER&&!was)cloudPull()})}
 document.addEventListener('click',async e=>{
- if(e.target.id==='acct'){if(!AUTH)return;if(USER){await AUTH.signOut();try{localStorage.removeItem(ME.k)}catch(x){}ME.d=null;route();return}document.getElementById('authbox').hidden=false;document.getElementById('aemail').focus();return}
+ if(e.target.id==='acct'){if(!AUTH)return;if(USER){flushNote();clearTimeout(_pushT);await Promise.race([cloudPush(),new Promise(r=>setTimeout(r,4000))]);await AUTH.signOut();try{localStorage.removeItem(ME.k)}catch(x){}ME.d=null;route();return}document.getElementById('authbox').hidden=false;document.getElementById('aemail').focus();return}
  if(e.target.id==='delmine'){e.preventDefault();const b=e.target;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Tap again to erase everything';return}ME.d={prog:{},notes:{},tz:{}};try{localStorage.setItem(ME.k,JSON.stringify(ME.d))}catch(x){}if(DB&&USER){await cloudPush()}route();return}
  if(e.target.id==='aclose'){e.preventDefault();document.getElementById('authbox').hidden=true;return}
  if(e.target.id==='aswitch'){e.preventDefault();const f=document.getElementById('authform');f.dataset.mode=f.dataset.mode==='up'?'in':'up';const up=f.dataset.mode==='up';document.getElementById('authh').textContent=up?'Create an account':'Sign in';document.getElementById('ago').textContent=up?'Create account':'Sign in';e.target.textContent=up?'Have an account? Sign in':'New here? Create an account';return}});
@@ -404,7 +410,7 @@ function meRows(kind){const D=ME.load();let xs=Object.entries(D.prog).filter(([i
  return xs.sort((a,b)=>b.p.at-a.p.at)}
 const meRow=x=>`<a class="row" href="#v-${x.c.id}~${x.p.t}"><span class="t">${esc(x.c.s?(x.c.lab||x.c.dt||x.c.t):(x.c.dt||x.c.t))}</span><span class="m">${fmtT(x.p.t)}${x.p.d?' / '+fmtT(x.p.d):''}</span><span class="s">${x.c.s?esc(x.c.s):''}</span><i class="bar"><b style="width:${pct(x.p)}%"></b></i></a>`;
 function mine(){renderRail('mine');const D=ME.load();const cont=meRows('cont'),recent=meRows('all').slice(0,30);
- const notes=Object.entries(D.notes).filter(([id])=>byId[id]||id.startsWith('tz')).sort((a,b)=>b[1].at-a[1].at);
+ const notes=Object.entries(D.notes).filter(([id,n])=>n.text&&(byId[id]||id.startsWith('tz'))).sort((a,b)=>b[1].at-a[1].at);
  main.innerHTML=`<section class="block"><h2>My study</h2><p class="lede">${USER?'Synced to your account ('+esc(USER.email||'')+').':'Saved on this device. Sign in to keep it on every device.'}</p></section>
  ${cont.length?`<section class="block"><h3>Continue watching</h3><div class="list">${cont.slice(0,12).map(meRow).join('')}</div></section>`:''}
  <section class="block"><h3>My reflections <span class="muted mono" style="font-size:12px">${notes.length}</span></h3>${notes.length?`<div class="list">${notes.map(([id,n])=>{const c=byId[id];return `<a class="row" href="#v-${id}"><span class="t">${esc(c?(c.s?(c.lab||c.dt||c.t):(c.dt||c.t)):id)}</span><span class="m">${new Date(n.at).toLocaleDateString()}</span><span class="s">${esc(n.text.slice(0,160))}</span></a>`}).join('')}</div>`:'<p class="muted">Write a reflection on any lecture page and it collects here.</p>'}</section>
@@ -488,6 +494,7 @@ function series(k){
 }
 // ---------- video
 async function video(id,t0){
+ window._yts=null;
  const nav=_nav;
  const c=byId[id];if(!c){main.innerHTML='<div class="empty">Not in the catalog.</div>';return}
  renderRail(catOf(c));
@@ -518,7 +525,7 @@ async function video(id,t0){
  body.innerHTML=`${noteHtml}<section class="block"><h3>My reflection</h3><textarea id="myref" rows="4" placeholder="What stayed with you, what you want to act on…">${esc(ME.note(id))}</textarea><div class="muted" id="myrefst" style="font-size:12px;margin-top:4px"></div></section>${ch.length?`<section class="block"><h3>YouTube chapters</h3><div class="chapters">${ch.map(([t,nm])=>`<a href="${yt(id,t)}" target="_blank" rel="noopener"><span class="ts">${fmtT(t)}</span><span>${esc(nm)}</span></a>`).join('')}</div></section>`:''}
   <section class="block"><h3>Find a moment in this lecture</h3><form class="inline" id="vfind"><input id="vq" type="search" placeholder="word or phrase" aria-label="Find in this lecture"><button type="submit">Find</button></form><div id="vres" class="moments" style="margin-top:10px"></div></section>`;
  $('#vfind').addEventListener('submit',e=>{e.preventDefault();const q=$('#vq').value.trim();const ms=momentsFor(rec.p,toks(q),q.toLowerCase(),40);$('#vres').innerHTML=ms.length?ms.map(m=>momentHtml(id,m)).join(''):'<p class="status">No match in this lecture.</p>'});
- {const ta=$('#myref');if(ta){let tm;ta.addEventListener('input',()=>{clearTimeout(tm);$('#myrefst').textContent='';tm=setTimeout(()=>{ME.setNote(id,ta.value);$('#myrefst').textContent=(USER?'Saved':'Saved on this device')},600)})}}
+ {const ta=$('#myref');if(ta){let tm;ta.addEventListener('input',()=>{clearTimeout(tm);$('#myrefst').textContent='';const sv=_noteSave=()=>{ME.setNote(id,ta.value)};tm=setTimeout(()=>{if(_noteSave!==sv)return;flushNote();const st=$('#myrefst');if(st&&ta.isConnected)st.textContent=(USER?'Saved':'Saved on this device')},600)})}}
 }
 // ---------- search core
 function momentsFor(paras,terms,rawq,max){
@@ -702,7 +709,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('.tzj,.tzq');if(!
  document.querySelectorAll('.tzj.on,.tzq.on').forEach(x=>x.classList.remove('on'));r.classList.add('on');
  const p=document.getElementById('player');if(p&&p.getBoundingClientRect().top<0)p.scrollIntoView({block:'start'})});
 function route(){
- _nav++;
+ _nav++;flushNote();
  const h=(location.hash||'#home').slice(1);
  window.scrollTo(0,0);
  if(h==='home')return home();
