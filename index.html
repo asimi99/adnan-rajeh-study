@@ -13,7 +13,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 button{font:inherit;color:inherit}
-h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1,h2,h3{overflow-wrap:break-word;font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
 .ar{font-family:var(--arabic);direction:rtl;font-size:1.15em;line-height:1.6}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
@@ -189,7 +189,7 @@ details.sec>div{padding-top:10px}
 .pts{margin:0 0 6px;padding-left:20px;max-width:72ch;line-height:1.55}
 .pts li{margin:0 0 8px}
 .refs{display:inline;font-size:12.5px;color:var(--muted)}
-.refs .rg{white-space:nowrap;margin-right:10px}.refs .rg a.ts{margin-right:3px}
+.refs .rg{margin-right:10px}.refs .rg a.ts{margin-right:3px}
 a.vref{border-bottom:1px dotted var(--accent);text-decoration:none}
 .vx{margin:8px 0 4px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
 .toc{display:flex;flex-direction:column;gap:4px;margin:6px 0 0;padding-left:18px}
@@ -217,7 +217,7 @@ a.vref{border-bottom:1px dotted var(--accent);text-decoration:none}
 .tile{padding:16px;gap:6px;border-radius:10px;background:var(--bg)}.tile .tn{font-family:var(--display);font-weight:600;font-size:17px;color:var(--fg)}.tile span{font-size:13.5px;line-height:1.45}
 .tile.wide{display:grid;max-width:none;background:var(--accent-soft);border-color:transparent}
 .block h3{font-size:13px;color:var(--muted);font-weight:600;margin:26px 0 10px}
-.block h2{font-size:28px;margin-bottom:6px}.lede{font-size:15.5px}
+.block h2{font-size:28px;margin-bottom:6px;overflow-wrap:anywhere}.lede{font-size:15.5px}
 .series{background:var(--bg);border-radius:10px;padding:12px 14px;align-items:center;font-weight:500}.series .ar{font-size:18px;color:var(--muted);font-weight:400}
 .yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:14px}.yrs .series{justify-content:center;font-size:17px}
 .list{border-radius:10px}.row{background:var(--bg);padding:12px 14px}.row .t{font-weight:500}
@@ -396,7 +396,7 @@ async function cloudPull(){if(!DB||!USER)return;let snap=null;try{snap=await udo
 function refresh(){const h=(location.hash||'#home').slice(1);if(h==='home')return home();if(h==='mine')return mine();
  if(!h.startsWith('v-'))return;const [id,tt]=h.slice(2).split('~'),ta=document.getElementById('myref');if(ta&&document.activeElement!==ta&&!_noteSave)ta.value=ME.note(id);
  const p=ME.prog(id),fr=document.getElementById('ytf');if(fr&&!tt&&window._yts==null&&p&&p.t>30&&(!p.d||p.t<p.d-60)&&!fr.src.includes('&start='))fr.src=embed(id,p.t,true)}
-function acctUI(){const b=document.getElementById('acct');if(!b)return;b.textContent=USER?(USER.email||'Account').split('@')[0]+' · Sign out':'Sign in'}
+function acctUI(){const b=document.getElementById('acct');if(!b)return;const n=USER?(USER.email||'Account').split('@')[0]:'';b.textContent=USER?(n.length>12?n.slice(0,11)+'…':n)+' · Sign out':'Sign in';b.title=USER?USER.email||'':''}
 function authClose(){document.getElementById('authbox').hidden=true;document.getElementById('apass').value='';document.getElementById('aerr').textContent=''}
 if(AUTH){AUTH.getRedirectResult().catch(()=>{});
  AUTH.onAuthStateChanged(u=>{let go=null;try{go=localStorage.getItem('goHQ')}catch(_){}if(u&&go){try{localStorage.removeItem('goHQ')}catch(_){}location.replace('hq.html');return}
@@ -608,7 +608,7 @@ function verseHtml(q,V,withCites){
  const keys=q.keys||[];
  return `<div class="verse"><div class="ref">${esc(q.surah||'')} ${esc(q.ref)}</div>${keys.map(k=>V[k]?`<div class="ar">${esc(V[k].ar)}</div>`:'').join('')}<div class="en">${keys.map(k=>V[k]?esc(V[k].en):'').filter(Boolean).join(' ')}</div>${withCites&&q.cites?`<div class="cites">${q.cites.map(c=>{const l=byId[c.id];return `<span><a href="${yt(c.id,c.start)}" target="_blank" rel="noopener" class="ts">${fmtT(c.start)}</a> <a href="#v-${c.id}">${esc(l?(l.s?(l.lab||l.dt||l.t):(l.dt||l.t)):c.id)}</a>${c.point?` · ${esc(c.point)}`:''}</span>`}).join('')}</div>`:(q.point?`<div class="cites"><span>${esc(q.point)}</span></div>`:'')}</div>`;
 }
-function refsHtml(refs){if(!refs||!refs.length)return '';const g=new Map();refs.forEach(r=>{if(!g.has(r.id))g.set(r.id,[]);g.get(r.id).push(r.t)});return `<span class="refs">${[...g].map(([id,ts])=>{const l=byId[id];const nm=l?(l.s?(l.s+(l.ep!=null?' '+l.ep:'')):l.t):id;return `<span class="rg">${ts.sort((a,b)=>a-b).map(t=>`<a class="ts" href="${yt(id,t)}" target="_blank" rel="noopener">${fmtT(t)}</a>`).join(' ')} <a href="#v-${id}">${esc(nm.length>48?nm.slice(0,46)+'…':nm)}</a></span>`}).join('')}</span>`}
+function refsHtml(refs){if(!refs||!refs.length)return '';const g=new Map();refs.forEach(r=>{if(!g.has(r.id))g.set(r.id,[]);g.get(r.id).push(r.t)});return `<span class="refs">${[...g].map(([id,ts])=>{const l=byId[id];const nm=l?(l.s?(l.s+(l.ep!=null?' '+l.ep:'')):l.t):id;return `<span class="rg">${ts.sort((a,b)=>a-b).map(t=>`<a class="ts" href="${yt(id,t)}" target="_blank" rel="noopener">${fmtT(t)}</a>`).join(' ')} <a href="#v-${id}">${esc(nm.length>48?nm.slice(0,46)+'…':nm)}</a></span>`}).join(' ')}</span>`}
 function vrefText(txt,V){return esc(txt).replace(/\b(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\b/g,(m,s,a,b)=>V&&V[s+':'+a]?`<a class="vref" href="javascript:void 0" data-k="${m}">${m}</a>`:m)}
 document.addEventListener('click',e=>{const a=e.target.closest('a.vref');if(!a)return;e.preventDefault();const li=a.closest('li,p,div');const ex=li.querySelector(':scope > .vx[data-k="'+a.dataset.k+'"]');if(ex){ex.remove();return}const V=(themesData&&themesData.verses)||{};const r=parseRanges(a.dataset.k)[0];if(!r)return;const keys=[];for(let v=r.a;v<=Math.min(r.b,r.a+9);v++)keys.push(r.s+':'+v);const d=document.createElement('div');d.className='verse vx';d.dataset.k=a.dataset.k;d.innerHTML=`<div class="ref">${verseLabel(a.dataset.k)}</div><div class="ar">${keys.map(k=>V[k]?esc(V[k].ar):'').join(' ')}</div><div class="en">${keys.map(k=>V[k]?esc(V[k].en):'').join(' ')}</div>`;li.appendChild(d)});
 async function topic(slugKey){
@@ -771,7 +771,7 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.syn)
 // player shrinks as you scroll, down to a small floating size
 let _rafP=0;window.addEventListener('scroll',()=>{if(_rafP)return;_rafP=requestAnimationFrame(()=>{_rafP=0;const p=document.getElementById('player');if(!p){rail&&rail.classList.remove('docked');return}const wide=innerWidth>860,mk=document.getElementById('pmark');if(wide&&mk&&rail){p.style.setProperty('--pw','0');const th=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||74;const dock=mk.getBoundingClientRect().top<th-60;if(dock!==p.classList.contains('dock')){if(dock){mk.style.height=p.offsetHeight+'px';const r=rail.getBoundingClientRect();p.style.setProperty('--dl',r.left+'px');p.style.setProperty('--dw',r.width+'px');p.classList.add('dock');rail.style.setProperty('--dh',p.offsetHeight+'px');rail.classList.add('docked')}else{p.classList.remove('dock');mk.style.height='';rail.classList.remove('docked')}}else if(dock){const r=rail.getBoundingClientRect();p.style.setProperty('--dl',r.left+'px');p.style.setProperty('--dw',r.width+'px')}}else{if(p.classList.contains('dock')){p.classList.remove('dock');if(mk)mk.style.height='';rail&&rail.classList.remove('docked')}const k=Math.max(0,Math.min(1,(window.scrollY-40)/240));p.style.setProperty('--pw',k.toFixed(3))}})},{passive:true});
 const setTop=()=>{const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--toph',t.offsetHeight+'px')};
-window.addEventListener('resize',setTop);window.addEventListener('hashchange',()=>{rail&&rail.classList.remove('docked')});setTop();
+window.addEventListener('resize',setTop);if(window.ResizeObserver)new ResizeObserver(setTop).observe(document.querySelector('.top'));window.addEventListener('hashchange',()=>{rail&&rail.classList.remove('docked')});setTop();
 $('#foot').textContent='Quran translation: Saheeh International';
 route();
 })();
