@@ -67,7 +67,7 @@ section.block{margin-bottom:30px}
 .video h2{font-size:26px}
 .video .meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:14px}
 .player{position:sticky;top:var(--toph,74px);z-index:4;background:var(--bg);padding-block:6px;margin-inline:-2px}
-.player .frame{position:relative;width:calc(min(100%,40vh*16/9) - (min(100%,40vh*16/9) - min(100%,300px))*var(--pw,0));transition:width .12s ease-out;will-change:width;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 1px 0 var(--line)}
+.player .frame{position:relative;width:calc(min(100%,40vh*16/9)*(1 - var(--pw,0)) + min(100%,300px)*var(--pw,0));transition:width .12s ease-out;will-change:width;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 1px 0 var(--line)}
 @media (min-width:861px){.player.dock{position:fixed;top:calc(var(--toph,74px) + 14px);left:var(--dl);width:var(--dw);padding:0;margin:0;z-index:6;animation:dockin .18s ease-out}.player.dock .frame{width:100%!important;border-radius:8px}.player.dock audio{width:100%}.rail.docked{padding-top:calc(var(--dh) + 14px)}}
 @keyframes dockin{from{opacity:.3;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .gbtn[hidden],.aor[hidden]{display:none!important}.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#1f1f1f;font:inherit;font-weight:500;cursor:pointer}.authbox .gbtn{background:#fff;color:#1f1f1f;border:1px solid #dadce0;margin-top:0}.authbox .gbtn:hover{background:#f6f8f9}.authbox #agoogle{margin-top:8px}.gbtn.abtn{background:#000;color:#fff;border-color:#000}.gbtn.abtn:hover{background:#1a1a1a}:root[data-theme="dark"] .gbtn.abtn{background:#fff;color:#000;border-color:#fff}:root[data-theme="dark"] .gbtn.abtn:hover{background:#f0eee6}.aor{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:10px 0}.aor::before,.aor::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -288,7 +288,7 @@ details.sec summary{font-size:18px}
 :root[data-theme="dark"] .themebtn .sun{display:block}
 :root[data-theme="dark"] .themebtn .moon{display:none}
 :root[data-theme="dark"] .fb-btn,:root[data-theme="dark"] .fb-panel{box-shadow:0 6px 22px rgba(0,0,0,.45)}
-#player,#player iframe,.player iframe{background:#000}
+.player iframe{background:#000}
 @media (max-width:860px){.top .themebtn{order:2;margin-left:auto;width:34px;height:34px}.top .acct{margin-left:0}}
 button:active,.btn:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 <header class="top">
