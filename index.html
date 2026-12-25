@@ -398,13 +398,15 @@ function refresh(){const h=(location.hash||'#home').slice(1);if(h==='home')retur
  const p=ME.prog(id),fr=document.getElementById('ytf');if(fr&&!tt&&window._yts==null&&p&&p.t>30&&(!p.d||p.t<p.d-60)&&!fr.src.includes('&start='))fr.src=embed(id,p.t,true)}
 function acctUI(){const b=document.getElementById('acct');if(!b)return;const n=USER?(USER.email||'Account').split('@')[0]:'';b.textContent=USER?(n.length>12?n.slice(0,11)+'…':n)+' · Sign out':'Sign in';b.title=USER?USER.email||'':''}
 function authClose(){document.getElementById('authbox').hidden=true;document.getElementById('apass').value='';document.getElementById('aerr').textContent=''}
+{const box=document.getElementById('authbox');box.addEventListener('mousedown',e=>{if(e.target===box)authClose()});
+ document.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='Escape'){authClose();document.getElementById('acct').focus();return}if(e.key!=='Tab')return;const f=[...box.querySelectorAll('button,input,a')],a=f[0],z=f[f.length-1],on=document.activeElement;if(!box.contains(on)||(e.shiftKey&&on===a)||(!e.shiftKey&&on===z)){e.preventDefault();(e.shiftKey?z:a).focus()}})}
 if(AUTH){AUTH.getRedirectResult().catch(()=>{});
  AUTH.onAuthStateChanged(u=>{let go=null;try{go=localStorage.getItem('goHQ')}catch(_){}if(u&&go){try{localStorage.removeItem('goHQ')}catch(_){}location.replace('hq.html');return}
   const was=USER;USER=u||null;acctUI();if(USER)authClose();if(USER&&!was)cloudPull()})}
 document.addEventListener('click',async e=>{
  if(e.target.id==='acct'){if(!AUTH)return;if(USER){flushNote();clearTimeout(_pushT);await Promise.race([cloudPush(),new Promise(r=>setTimeout(r,4000))]);await AUTH.signOut();try{localStorage.removeItem(ME.k)}catch(x){}ME.d=null;route();return}document.getElementById('authbox').hidden=false;document.getElementById('aemail').focus();return}
  if(e.target.id==='delmine'){e.preventDefault();const b=e.target;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Tap again to erase everything';return}ME.d={prog:{},notes:{},tz:{}};try{localStorage.setItem(ME.k,JSON.stringify(ME.d))}catch(x){}if(DB&&USER){await cloudPush()}route();return}
- if(e.target.id==='aclose'){e.preventDefault();document.getElementById('authbox').hidden=true;return}
+ if(e.target.id==='aclose'){e.preventDefault();authClose();document.getElementById('acct').focus();return}
  if(e.target.id==='aswitch'){e.preventDefault();const f=document.getElementById('authform');f.dataset.mode=f.dataset.mode==='up'?'in':'up';const up=f.dataset.mode==='up';document.getElementById('authh').textContent=up?'Create an account':'Sign in';document.getElementById('ago').textContent=up?'Create account':'Sign in';e.target.textContent=up?'Have an account? Sign in':'New here? Create an account';return}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='authform')return;e.preventDefault();const f=e.target,em=document.getElementById('aemail').value.trim(),pw=document.getElementById('apass').value,er=document.getElementById('aerr');er.textContent='…';
  try{if(f.dataset.mode==='up')await AUTH.createUserWithEmailAndPassword(em,pw);else await AUTH.signInWithEmailAndPassword(em,pw)}catch(x){er.textContent=aerr(x);return}er.textContent='';document.getElementById('authbox').hidden=true;document.getElementById('apass').value=''});
