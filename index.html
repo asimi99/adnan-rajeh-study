@@ -318,7 +318,7 @@ const AERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-pas
 const aerr=e=>AERR[e&&e.code]||'Something went wrong. Please try again.';
 async function appleIn(){const pr=new firebase.auth.OAuthProvider('apple.com');pr.addScope('email');pr.addScope('name');try{await AUTH.signInWithPopup(pr)}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))return AUTH.signInWithRedirect(pr);if(e&&!/popup-closed|cancelled-popup/.test(e.code||'')){const er=document.getElementById('aerr');if(er)er.textContent=/operation-not-allowed|invalid-oauth|internal-error|argument-error/.test(e.code||'')?'Apple sign-in is not available yet. Use Google or email for now.':aerr(e)}}}
 async function googleIn(){const pr=new firebase.auth.GoogleAuthProvider();try{await AUTH.signInWithPopup(pr)}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))return AUTH.signInWithRedirect(pr);if(e&&!/popup-closed|cancelled-popup/.test(e.code||'')){const er=document.getElementById('aerr');if(er)er.textContent=aerr(e)}}}
-let USER=null,_pushT=0;
+let USER=null,_pushT=0,_nav=0;
 document.addEventListener('click',e=>{const p=e.target.closest('#player.dock');if(!p||!document.getElementById('ytf'))return;ytCmd(window._yts===1?'pauseVideo':'playVideo')});
 document.addEventListener('click',e=>{if(!AUTH)return;if(e.target.closest('#agoogle'))googleIn();else if(e.target.closest('#aapple'))appleIn()});
 (async function(){
@@ -488,6 +488,7 @@ function series(k){
 }
 // ---------- video
 async function video(id,t0){
+ const nav=_nav;
  const c=byId[id];if(!c){main.innerHTML='<div class="empty">Not in the catalog.</div>';return}
  renderRail(catOf(c));
  const title=(c.s?(c.lab||c.dt||c.t):(c.dt||c.t));
@@ -500,7 +501,7 @@ async function video(id,t0){
  const body=$('#vbody');
  if(c.dup){body.innerHTML=`<div class="empty">This upload is the same recording as <a href="#v-${c.dup}">${esc((byId[c.dup]||{}).t||c.dup)}</a>. Notes and search live there.</div>`;return}
  if(!c.tx){body.innerHTML=`<div class="empty">Not transcribed yet. Timestamps and search arrive when this recording is processed.</div>`;return}
- const D=await getDocs();const d=D.find(x=>x.id===id);const [sh,N,T]=await Promise.all([getShard(d.sh),getNotes(d.sh),getThemes().catch(()=>null)]);const rec=sh[id];const n=N[id];
+ const D=await getDocs();const d=D.find(x=>x.id===id);const [sh,N,T]=await Promise.all([getShard(d.sh),getNotes(d.sh),getThemes().catch(()=>null)]);if(nav!==_nav)return;const rec=sh[id];const n=N[id];
  const ch=(rec.ch||[]).filter(x=>x[0]!=null);const V=Object.assign({},T?T.verses:{},(n&&n.vt)||{});const tlabel=s=>(T&&T.themes.find(x=>x.slug===s)?.label)||s.replace(/^new:/,'');
  const noteHtml=n?`${n.speaker==='guest'?`<div class="empty">Speaker appears to be a guest, not Sh. Adnan: ${esc(n.speaker_note||'')}</div>`:''}
   ${n.hadith?.length?((byId[id]&&byId[id].cat==='khaterah'&&n.hadith.some(h=>h.full))?`<section class="block narrtop"><h3>Narrations</h3><div class="narr">${n.hadith.map(h=>{const f=h.full;if(f&&(f.full_ar||f.ar_block))return `<div class="hfull"><a class="ts" href="${yt(id,h.start)}" target="_blank" rel="noopener">${fmtT(h.start)}</a><p class="ar">${esc(f.full_ar||f.ar_block)}</p><p>${esc(f.full_en||f.en_block||'')}</p><div class="src">${esc(f.grade||'')}${f.status==='partial'?' · chain partly found':''}${(f.sources||[]).slice(0,1).map(u=>` · <a href="${esc(u)}" target="_blank" rel="noopener">Source</a>`).join('')}</div></div>`;return `<div><a class="ts" href="${yt(id,h.start)}" target="_blank" rel="noopener">${fmtT(h.start)}</a><span>${esc(h.gist)}${h.source?`<span class="src"> · ${esc(h.source)}</span>`:''}</span></div>`}).join('')}</div></section>`:`<details class="sec narrbrief"><summary>Narrations</summary><div class="narr">${n.hadith.map(h=>{const f=h.full;const cut=x=>{x=String(x||'');return x.length>220?x.slice(0,217).replace(/\s+\S*$/,'')+'…':x};return `<div><a class="ts" href="${yt(id,h.start)}" target="_blank" rel="noopener">${fmtT(h.start)}</a><span>${f&&f.ar_block?`<span class="nar">${esc(cut(f.ar_block))}</span>`:''}<span class="nen">${esc(cut(f&&f.en_block?f.en_block:h.gist))}</span></span></div>`}).join('')}</div></details>`):''}
@@ -540,6 +541,7 @@ function snippet(text,pos,rx){
 const momentHtml=(id,m)=>`<div class="moment"><a class="ts" href="${yt(id,m.t)}" target="_blank" rel="noopener">${fmtT(m.t)}</a><a href="${yt(id,m.t)}" target="_blank" rel="noopener">${m.snip}</a></div>`;
 let lastQuery='';let filterCat='all';
 async function search(q){
+ const nav=++_nav;
  renderRail('search');lastQuery=q;
  const terms=[...new Set(toks(q))];const rawq=q.toLowerCase().trim();
  main.innerHTML=`<section class="block"><h2>“${esc(q)}”</h2><div class="filters" id="filters"></div><p class="status" id="sstatus">Searching…</p><div class="results" id="results"></div></section>`;
@@ -548,7 +550,7 @@ async function search(q){
  const titleHits=own.filter(c=>{const s=(c.t+' '+(c.s||'')).toLowerCase().replace(/[’']/g,'');return tq.every(t=>s.includes(t))}).slice(0,40);
  if(!terms.length){$('#sstatus').textContent='Type at least one word of three letters.';return}
  const D=await getDocs();
- const buckets=[...new Set(terms.map(bucketOf))];const bk=await Promise.all(buckets.map(getBucket));const dict=Object.assign({},...bk);
+ const buckets=[...new Set(terms.map(bucketOf))];const bk=await Promise.all(buckets.map(getBucket));if(nav!==_nav)return;const dict=Object.assign({},...bk);
  const score=new Map(),seen=new Map();
  for(const term of terms){const lst=dict[term];if(!lst)continue;const df=lst.length/2;const idf=Math.log(1+D.length/df);
   for(let i=0;i<lst.length;i+=2){const d=lst[i],c=lst[i+1];const w=D[d].w||3000;score.set(d,(score.get(d)||0)+idf*(1+Math.log(c))*Math.min(1,3000/w+0.5));seen.set(d,(seen.get(d)||0)+1)}}
@@ -556,7 +558,7 @@ async function search(q){
  let partial=false;if(!ranked.length){ranked=[...score.entries()];partial=true}
  ranked.sort((a,b)=>b[1]-a[1]);
  const top=ranked.slice(0,24);
- const shards=[...new Set(top.map(([d])=>D[d].sh))];const shd=await Promise.all(shards.map(getShard));const shmap=Object.fromEntries(shards.map((s,i)=>[s,shd[i]]));
+ const shards=[...new Set(top.map(([d])=>D[d].sh))];const shd=await Promise.all(shards.map(getShard));if(nav!==_nav)return;const shmap=Object.fromEntries(shards.map((s,i)=>[s,shd[i]]));
  const hits=[];
  for(const [d] of top){const id=D[d].id;const c=byId[id];if(!c)continue;const rec=shmap[D[d].sh][id];const ms=momentsFor(rec.p,terms,rawq,6);if(ms.length)hits.push({c,ms})}
  const cats=[...new Set(hits.map(h=>catOf(h.c)))];
@@ -576,8 +578,8 @@ async function getNotes(sh){if(!(sh in notesCache))notesCache[sh]=fetch(`data/no
 const tslug=s=>s.replace(/^new:/,'new_');
 function pillHtml(t,big){return `<a class="pill ${big?'big':''}" href="#t-${tslug(t.slug)}">${esc(t.label)}<b>${t.n}</b></a>`}
 async function topics(){
- renderRail('topics');
- const T=await getThemes();const by=Object.fromEntries(T.themes.map(t=>[t.slug,t]));
+ const nav=_nav;renderRail('topics');
+ const T=await getThemes();if(nav!==_nav)return;const by=Object.fromEntries(T.themes.map(t=>[t.slug,t]));
  const doms=T.domains.map(d=>({name:d.name.replace(/^The self: /,'').replace(/^./,c=>c.toUpperCase()),ts:d.themes.map(s=>by[s]).filter(Boolean).sort((a,b)=>b.n-a.n)})).filter(d=>d.ts.length);
  const short=t=>t.label.split(/[:(]/)[0].replace(/\s+(vs|and other)\s.*$/,'').trim();
  main.innerHTML=`<section class="block"><h2>Themes</h2><p class="lede">Pick a subject to read what he teaches on it and open every lecture where he takes it up.</p>
@@ -599,7 +601,7 @@ function refsHtml(refs){if(!refs||!refs.length)return '';const g=new Map();refs.
 function vrefText(txt,V){return esc(txt).replace(/\b(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\b/g,(m,s,a,b)=>V&&V[s+':'+a]?`<a class="vref" href="javascript:void 0" data-k="${m}">${m}</a>`:m)}
 document.addEventListener('click',e=>{const a=e.target.closest('a.vref');if(!a)return;e.preventDefault();const li=a.closest('li,p,div');const ex=li.querySelector(':scope > .vx[data-k="'+a.dataset.k+'"]');if(ex){ex.remove();return}const V=(themesData&&themesData.verses)||{};const r=parseRanges(a.dataset.k)[0];if(!r)return;const keys=[];for(let v=r.a;v<=Math.min(r.b,r.a+9);v++)keys.push(r.s+':'+v);const d=document.createElement('div');d.className='verse vx';d.dataset.k=a.dataset.k;d.innerHTML=`<div class="ref">${verseLabel(a.dataset.k)}</div><div class="ar">${keys.map(k=>V[k]?esc(V[k].ar):'').join(' ')}</div><div class="en">${keys.map(k=>V[k]?esc(V[k].en):'').join(' ')}</div>`;li.appendChild(d)});
 async function topic(slugKey){
- const T=await getThemes();const t=T.themes.find(x=>tslug(x.slug)===slugKey);
+ const nav=_nav;const T=await getThemes();if(nav!==_nav)return;const t=T.themes.find(x=>tslug(x.slug)===slugKey);
  if(!t){main.innerHTML='<div class="empty">No such theme yet.</div>';renderRail('topics');return}
  renderRail('topics');const V=T.verses;
  const dates=t.lectures.map(l=>l.date).filter(Boolean).sort();
@@ -655,11 +657,12 @@ let TZ=null;const tzData=async()=>TZ||(TZ=await (await fetch('data/tz.json')).js
 const tzA=n=>`tz/a/L${String(n).padStart(2,'0')}.webm`;
 const tzList=a=>`<ul class="pts">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 async function tzRoute(h){
+ const nav=_nav;
  renderRail('tz');
  let ok=false;try{ok=localStorage.getItem('tzok')==='1'}catch(e){}
  if(!ok&&!window.__tzok){main.innerHTML=`<section class="block"><h2>Tazkiyah Halaqah</h2><form id="tzlock"><p class="lede">Enter the code to open.</p><input type="password" inputmode="numeric" autocomplete="off" id="tzpw" maxlength="8"><button type="submit">Open</button><p class="muted" id="tzerr" style="margin-top:8px"></p></form></section>`;
   $('#tzpw').focus();$('#tzlock').onsubmit=e=>{e.preventDefault();if($('#tzpw').value==='0000'){window.__tzok=true;try{localStorage.setItem('tzok','1')}catch(e){}tzRoute(h)}else{$('#tzerr').textContent='Wrong code.';$('#tzpw').value=''}};return}
- const D=await tzData();
+ const D=await tzData();if(nav!==_nav)return;
  const exById=Object.fromEntries(D.EX.map(e=>[e.id,e]));
  if(h==='tz'){
   main.innerHTML=`<section class="block"><h2>Tazkiyah Halaqah</h2><p class="lede">Weekly halaqah, ${esc(D.L[0].date)} to ${esc(D.L[D.L.length-1].date)}.</p>
@@ -699,6 +702,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('.tzj,.tzq');if(!
  document.querySelectorAll('.tzj.on,.tzq.on').forEach(x=>x.classList.remove('on'));r.classList.add('on');
  const p=document.getElementById('player');if(p&&p.getBoundingClientRect().top<0)p.scrollIntoView({block:'start'})});
 function route(){
+ _nav++;
  const h=(location.hash||'#home').slice(1);
  window.scrollTo(0,0);
  if(h==='home')return home();
