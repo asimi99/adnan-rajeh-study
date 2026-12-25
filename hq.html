@@ -93,7 +93,7 @@ const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'just now';if
 const when=d=>d?new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>e.hidden=true,4000)};
 const STATUS=[['new','New'],['looking','Looking into it'],['fixed','Fixed'],['closed','Closed']];
-let FB=[],USERS=[],CAT=null,COMMITS=[],filt={status:'open',kind:'all',q:''},chan=null,first=true;
+const DR={};let FB=[],USERS=[],CAT=null,COMMITS=[],filt={status:'open',kind:'all',q:'',raw:''},chan=null,first=true;
 
 function gate(msg){
  app.innerHTML=`<div class="gate"><h1 style="font-size:22px;margin:0">HQ</h1><p style="color:var(--muted);margin:6px 0 0">Sh. Adnan Rajeh Study · admin only</p>
@@ -120,6 +120,7 @@ function firstRead(f){
 }
 
 function render(){
+ const ae=document.activeElement,foc=ae&&app.contains(ae)?(ae.id==='fq'?'#fq':ae.dataset.act==='note'?`.card[data-id="${ae.closest('.card').dataset.id}"] [data-act=note]`:''):'',sel=foc?[ae.selectionStart,ae.selectionEnd]:null;
  const open=FB.filter(f=>f.status==='new'||f.status==='looking');
  const nNew=FB.filter(f=>f.status==='new').length, nHigh=open.filter(f=>firstRead(f).prio==='high').length;
  const wk=Date.now()-7*864e5, newUsers=USERS.filter(u=>new Date(u.created_at)>wk).length;
@@ -140,13 +141,14 @@ function render(){
  <div class="cols"><section>
   <h2>Feedback and bugs</h2>
   <div class="bar">${[['open','Open'],['new','New'],['looking','Looking into it'],['fixed','Fixed'],['closed','Closed'],['all','All']].map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${filt.status===k}">${n}</button>`).join('')}</div>
-  <div class="bar">${[['all','Any type'],['bug','Bugs'],['suggestion','Suggestions'],['other','Other']].map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${filt.kind===k}">${n}</button>`).join('')}<input id="fq" type="search" placeholder="Search messages, emails, notes" value="${esc(filt.q)}"></div>
+  <div class="bar">${[['all','Any type'],['bug','Bugs'],['suggestion','Suggestions'],['other','Other']].map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${filt.kind===k}">${n}</button>`).join('')}<input id="fq" type="search" placeholder="Search messages, emails, notes" value="${esc(filt.raw)}"></div>
   ${shown.length?shown.map(card).join(''):`<div class="empty">${FB.length?'Nothing matches these filters.':'No feedback yet. New reports appear here the moment they are sent.'}</div>`}
  </section><aside>
   <div class="panel"><h2>Accounts</h2>${USERS.length?`<table><tr><th>Account</th><th>Joined</th><th>Last active</th></tr>${USERS.slice(0,40).map(u=>`<tr><td>${esc(u.email||'(no email)')}${u.name?`<br><small style="color:var(--muted)">${esc(u.name)}</small>`:''}</td><td>${u.created_at?ago(u.created_at):'earlier'}</td><td>${u.updated_at?ago(u.updated_at):'never'}</td></tr>`).join('')}</table>`:'<p style="color:var(--muted)">No accounts yet.</p>'}</div>
   <div class="panel"><h2>Latest site updates</h2><ul class="list">${COMMITS.length?COMMITS.map(c=>`<li><a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.commit.message.split('\n')[0])}</a><small>${ago(c.commit.author.date)}</small></li>`).join(''):'<li style="color:var(--muted)">Could not load right now.</li>'}</ul></div>
  </aside></div>`;
  bind();
+ if(foc){const n=app.querySelector(foc);if(n){n.focus({preventScroll:true});n.setSelectionRange(sel[0],sel[1])}}
 }
 
 function card(f){
@@ -157,7 +159,7 @@ function card(f){
  <div class="read"><b>First read:</b> ${esc(r.area)}${r.lect?` · <a href="./#v-${esc(r.lect.id)}" target="_blank" rel="noopener">${esc(r.lect.title)}</a>`:''} · ${esc(r.dev)}${f.user_id?' · signed in':' · not signed in'}${r.dup?` · <b>${r.dup} similar report${r.dup>1?'s':''}</b>`:''}</div>
  <div class="meta">${f.page?`<a href="${esc(f.page)}" target="_blank" rel="noopener">Open the page they were on</a>`:''}${f.email?`<a href="mailto:${esc(f.email)}?subject=${encodeURIComponent('Your feedback on the Sh. Adnan Rajeh study site')}">Reply to ${esc(f.email)}</a>`:'<span>No email left</span>'}${f.updated_at?`<span>Updated ${ago(f.updated_at)}</span>`:''}</div>
  <div class="acts"><select data-act="status" aria-label="Status">${STATUS.map(([k,n])=>`<option value="${k}" ${f.status===k?'selected':''}>${n}</option>`).join('')}</select>
- <textarea data-act="note" placeholder="Your notes (only you see these)">${esc(f.admin_note||'')}</textarea><span class="saved" data-saved></span>
+ <textarea data-act="note" placeholder="Your notes (only you see these)">${esc(DR[f.id]??(f.admin_note||''))}</textarea><span class="saved" data-saved></span>
  <span class="inline-confirm" data-del><button class="btn danger" data-act="del">Delete</button></span></div></article>`;
 }
 
@@ -166,11 +168,11 @@ function bind(){
  document.getElementById('rf').onclick=()=>load(true);
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{filt.status=b.dataset.s;render()});
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{filt.kind=b.dataset.k;render()});
- const q=document.getElementById('fq');q.oninput=()=>{filt.q=q.value.toLowerCase().trim();clearTimeout(bind._q);bind._q=setTimeout(()=>{render();const n=document.getElementById('fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+ const q=document.getElementById('fq');q.oninput=()=>{filt.raw=q.value;filt.q=q.value.toLowerCase().trim();clearTimeout(bind._q);bind._q=setTimeout(render,250)};
  app.querySelectorAll('.card').forEach(c=>{const id=c.dataset.id,f=FB.find(x=>x.id===id),sv=c.querySelector('[data-saved]');
-  const save=async patch=>{sv.textContent='Saving…';try{await DB.collection('feedback').doc(id).update(Object.assign({},patch,{updated_at:TS()}))}catch(e){sv.textContent='Not saved. Try again.';return}Object.assign(f,patch,{updated_at:new Date()});sv.textContent='Saved'};
+  const save=async patch=>{sv.textContent='Saving…';try{await DB.collection('feedback').doc(id).update(Object.assign({},patch,{updated_at:TS()}))}catch(e){sv.textContent='Not saved. Try again.';return}Object.assign(FB.find(x=>x.id===id)||f,patch,{updated_at:new Date()});if('admin_note' in patch&&DR[id]===(patch.admin_note||''))delete DR[id];sv.textContent='Saved'};
   c.querySelector('[data-act=status]').onchange=async e=>{await save({status:e.target.value});setTimeout(render,500)};
-  const n=c.querySelector('[data-act=note]');n.onblur=()=>{if((f.admin_note||'')!==n.value)save({admin_note:n.value||null})};
+  const n=c.querySelector('[data-act=note]');n.oninput=()=>{DR[id]=n.value};n.onblur=()=>{if(id in DR&&n.isConnected)save({admin_note:n.value||null})};
   c.querySelector('[data-act=del]').onclick=()=>{const w=c.querySelector('[data-del]');w.innerHTML=`Delete for good? <button class="btn danger" data-y>Yes, delete</button> <button class="btn" data-n>Keep</button>`;
    w.querySelector('[data-n]').onclick=render;
    w.querySelector('[data-y]').onclick=async()=>{try{await DB.collection('feedback').doc(id).delete()}catch(e){toast('Not deleted. Try again.');return}FB=FB.filter(x=>x.id!==id);render()}};
@@ -179,7 +181,9 @@ function bind(){
 
 async function load(manual){
  let fb,us;try{[fb,us]=await Promise.all([DB.collection('feedback').orderBy('created_at','desc').limit(1000).get(),DB.collection('users').get()])}
- catch(e){await AUTH.signOut();gate("This account doesn't have HQ access. Sign in with your admin account.");return false}
+ catch(e){if(e&&e.code!=='permission-denied'){if(app.querySelector('header')){if(manual)toast('No connection. Showing what was loaded last.');return false}
+   app.innerHTML='<div class="gate"><h1 style="font-size:22px;margin:0">HQ</h1><p>Could not load. Check your connection.</p><button class="btn pri" id="rt">Try again</button></div>';document.getElementById('rt').onclick=async()=>{if(await load())goLive()};return false}
+  await AUTH.signOut();gate("This account doesn't have HQ access. Sign in with your admin account.");return false}
  FB=fb.docs.map(fbRow);
  USERS=us.docs.map(d=>{const x=d.data(),dd=x.data||{};return {id:d.id,email:x.email,name:x.name,created_at:toD(x.created_at),updated_at:toD(x.updated_at),has_data:Object.keys(dd.prog||{}).length+Object.keys(dd.notes||{}).length>0}}).sort((a,b)=>(b.updated_at||0)-(a.updated_at||0));
  if(!CAT){try{const c=await (await fetch('data/catalog.json')).json();CAT={};c.filter(x=>!x.g&&!x.skip).forEach(x=>CAT[x.id]={id:x.id,title:(x.s?(x.s+': '):'')+(x.lab||x.dt||x.t)})}catch(e){CAT={}}}
