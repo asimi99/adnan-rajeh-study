@@ -335,7 +335,11 @@ const CATS=[
 ];
 const catOf=c=>c.cat.startsWith('ramadan')?'ramadan':c.cat==='tafseer-ar'?'tafseer':c.cat==='other'?'khaterah':c.cat;
 const STOP=new Set("a an and are as at be been but by for from has have he her his i if in into is it its of on or our so that the their them then there these they this to too us was we were what when where which who will with you your not no can do does did has had just also very more most much such than about after before over under again all any each few other some own same only both because while during out up down off than there here how why me my mine yours his hers ours theirs am being im ive youre theyre weve dont doesnt didnt cant couldnt wouldnt shouldnt isnt arent wasnt werent thats theres whats lets like get got going go come came one two three right okay ok yeah yes now say said says see know think thing things way well really actually even still back mean means kind sort little bit lot people person something anything nothing everything someone anyone everyone always never ever maybe let make made take took give gave want wanted need needed put keep kept look looked find found use used tell told ask asked call called try tried talk talked talking saying speak spoke show shown start started point part first second next last time times day days year years long good bad big small new old great important different same every many much number".split(' '));
-function toks(t){t=(t||'').toLowerCase().replace(/[’'`]/g,'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');return (t.match(/[a-z0-9\u0600-\u06FF]+/g)||[]).filter(w=>w.length>=3&&!STOP.has(w))}
+const norm=t=>(t||'').toLowerCase().replace(/[’'`]/g,'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+// a term as it can appear in the text: harakat, hamza forms and apostrophes put back
+const HK="[\u064B-\u0652\u0670'’`]*",termRx=t=>[...t].map(c=>({'ا':'[اأإآ]','ه':'[هة]','ي':'[يى]'})[c]||c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join(HK);
+const wordRx=(ts,f)=>new RegExp('(^|[^a-z0-9_\u0600-\u06FF])('+ts.map(termRx).join('|')+')',f);
+function toks(t){t=norm(t);return (t.match(/[a-z0-9\u0600-\u06FF]+/g)||[]).filter(w=>w.length>=3&&!STOP.has(w))}
 async function md5bucket(term,NB){const buf=new TextEncoder().encode(term);try{const h=await crypto.subtle.digest('MD5',buf);return Number(BigInt('0x'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''))%BigInt(NB))}catch(e){return null}}
 // MD5 is not available in WebCrypto; use a tiny md5 implementation instead.
 function md5(str){function R(n,c){return(n<<c)|(n>>>(32-c))}function A(x,y){const l=(x&0xFFFF)+(y&0xFFFF);return(((x>>16)+(y>>16)+(l>>16))<<16)|(l&0xFFFF)}function F(q,a,b,x,s,t){return A(R(A(A(a,q),A(x,t)),s),b)}function ff(a,b,c,d,x,s,t){return F((b&c)|((~b)&d),a,b,x,s,t)}function gg(a,b,c,d,x,s,t){return F((b&d)|(c&(~d)),a,b,x,s,t)}function hh(a,b,c,d,x,s,t){return F(b^c^d,a,b,x,s,t)}function ii(a,b,c,d,x,s,t){return F(c^(b|(~d)),a,b,x,s,t)}
@@ -529,11 +533,11 @@ async function video(id,t0){
 }
 // ---------- search core
 function momentsFor(paras,terms,rawq,max){
- const out=[];const rx=terms.length?new RegExp('('+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','i'):null;
+ const out=[];const rx=terms.length?wordRx(terms,'gi'):null,each=terms.map(t=>wordRx([t],'i'));
  for(const [t,text] of paras){
   const low=text.toLowerCase();let pos=-1,hits=0;
   if(rawq&&rawq.length>3&&low.includes(rawq)){pos=low.indexOf(rawq);hits=terms.length+2}
-  else if(rx){for(const term of terms){const i=low.search(new RegExp('\\b'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));if(i>=0){hits++;if(pos<0||i<pos)pos=i}}}
+  else if(rx){for(const r of each){const m=r.exec(low),i=m?m.index+m[1].length:-1;if(i>=0){hits++;if(pos<0||i<pos)pos=i}}}
   if(hits){out.push({t,hits,snip:snippet(text,pos,rx)})}
  }
  out.sort((a,b)=>b.hits-a.hits||a.t-b.t);
@@ -542,7 +546,7 @@ function momentsFor(paras,terms,rawq,max){
 function snippet(text,pos,rx){
  let s=Math.max(0,pos-90),e=Math.min(text.length,pos+130);
  if(s>0){const sp=text.lastIndexOf(' ',s);s=sp>0?sp+1:s}if(e<text.length){const sp=text.indexOf(' ',e);e=sp>0?sp:e}
- let frag=esc(text.slice(s,e));if(rx)frag=frag.replace(new RegExp(rx.source,'gi'),'<mark>$1</mark>');
+ const raw=text.slice(s,e);let frag='',at=0;if(rx)for(const m of raw.matchAll(rx)){const i=m.index+m[1].length;frag+=esc(raw.slice(at,i))+'<mark>'+esc(m[2])+'</mark>';at=i+m[2].length}frag+=esc(raw.slice(at));
  return (s>0?'… ':'')+frag+(e<text.length?' …':'');
 }
 const momentHtml=(id,m)=>`<div class="moment"><a class="ts" href="${yt(id,m.t)}" target="_blank" rel="noopener">${fmtT(m.t)}</a><a href="${yt(id,m.t)}" target="_blank" rel="noopener">${m.snip}</a></div>`;
@@ -554,7 +558,7 @@ async function search(q){
  main.innerHTML=`<section class="block"><h2>“${esc(q)}”</h2><div class="filters" id="filters"></div><p class="status" id="sstatus">Searching…</p><div class="results" id="results"></div></section>`;
  // title matches across the whole catalog (khaterahs included)
  const tq=terms.length?terms:[rawq];
- const titleHits=own.filter(c=>{const s=(c.t+' '+(c.s||'')).toLowerCase().replace(/[’']/g,'');return tq.every(t=>s.includes(t))}).slice(0,40);
+ const titleHits=own.filter(c=>{const s=norm(c.t+' '+(c.s||''));return tq.every(t=>s.includes(t))}).slice(0,40);
  if(!terms.length){$('#sstatus').textContent='Type at least one word of three letters.';return}
  const D=await getDocs();
  const buckets=[...new Set(terms.map(bucketOf))];const bk=await Promise.all(buckets.map(getBucket));if(nav!==_nav)return;const dict=Object.assign({},...bk);
