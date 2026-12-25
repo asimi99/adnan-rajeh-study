@@ -801,7 +801,7 @@ btn.onclick=()=>open(pan.hidden);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pan.hidden)open(false)});
 document.addEventListener('click',e=>{if(!pan.hidden&&!pan.contains(e.target)&&!btn.contains(e.target))open(false)});
 pan.querySelectorAll('.fb-kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;pan.querySelectorAll('.fb-kinds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-pan.onsubmit=async e=>{e.preventDefault();const text=tx.value.trim();if(!text)return;send.disabled=true;msg.textContent='Sending…';
+pan.onsubmit=async e=>{e.preventDefault();const text=tx.value.trim();if(!text)return;if(navigator.onLine===false){msg.textContent='No connection. Try again once you are online.';return}send.disabled=true;msg.textContent='Sending…';
 const row={kind,message:text,email:em.value.trim()||null,page:location.href.slice(0,500),device:navigator.userAgent.slice(0,400)};
 try{let ok=false;
 if(typeof DB!=='undefined'&&DB){const u=AUTH&&AUTH.currentUser;await DB.collection('feedback').add(Object.assign(row,{user_id:u?u.uid:null,status:'new',created_at:TS()}));ok=true}
